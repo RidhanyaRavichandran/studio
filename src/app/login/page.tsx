@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 import { BookMarked, Loader2 } from 'lucide-react';
+import Link from 'next/link';
 
 export default function LoginPage() {
     const router = useRouter();
@@ -57,6 +58,12 @@ export default function LoginPage() {
                              {isLoading ? <Loader2 className="animate-spin" /> : "Login"}
                         </Button>
                     </form>
+                    <div className="mt-4 text-center text-sm">
+                        Don&apos;t have an account?{' '}
+                        <Link href="/register" className="underline">
+                            Sign up
+                        </Link>
+                    </div>
                 </CardContent>
             </Card>
         </div>
