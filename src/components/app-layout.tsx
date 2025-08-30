@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookMarked, LayoutDashboard, Users } from 'lucide-react';
+import { BookMarked, LayoutDashboard, Users, FileText } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -27,16 +27,26 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { toast } = useToast();
 
   const handleActionClick = (action: string) => {
-    toast({
-      title: `${action} Clicked`,
-      description: `You can implement the ${action.toLowerCase()} functionality here.`,
-    });
+    if (action === 'Logout') {
+        toast({
+            title: "Logged Out",
+            description: "You have been successfully logged out.",
+        });
+        router.push('/login');
+    } else {
+        toast({
+            title: `${action} Clicked`,
+            description: `You can implement the ${action.toLowerCase()} functionality here.`,
+        });
+    }
   };
 
   return (
@@ -53,8 +63,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/'}>
-                <Link href="/">
+              <SidebarMenuButton asChild isActive={pathname === '/dashboard'}>
+                <Link href="/dashboard">
                   <LayoutDashboard />
                   Dashboard
                 </Link>
@@ -65,6 +75,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <Link href="/roster">
                   <Users />
                   Roster
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/reports'}>
+                <Link href="/reports">
+                  <FileText />
+                  Reports
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
