@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { QrCode, UserX, Loader2, CameraOff, Camera, User, ScanFace } from "lucide-react";
+import { QrCode, UserX, Loader2, CameraOff, Camera, User, ScanFace, FileSpreadsheet } from "lucide-react";
 import { format } from "date-fns";
 import { STUDENTS, ALL_STUDENT_IDS } from "@/lib/mock-data";
 import type { Student, ScannedStudent } from "@/lib/types";
@@ -15,6 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import jsQR from "jsqr";
 import { Input } from "./ui/input";
+import * as XLSX from "xlsx";
+
 
 export default function AttendanceTracker() {
   const [scannedStudents, setScannedStudents] = useState<ScannedStudent[]>([]);
@@ -212,6 +214,40 @@ export default function AttendanceTracker() {
     setIsMarkingAbsent(false);
   }
 
+  const handleExportToExcel = () => {
+    const presentStudentMap = new Map(scannedStudents.map(s => [s.id, s]));
+    
+    const reportData = STUDENTS.map(student => {
+      const presentStudent = presentStudentMap.get(student.id);
+      return {
+        'Student ID': student.id,
+        'Student Name': student.name,
+        'Status': presentStudent ? 'Present' : 'Absent',
+        'Scan Time': presentStudent ? format(presentStudent.scanTime, 'p') : 'N/A',
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(reportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance');
+    
+    // Set column widths
+    worksheet['!cols'] = [
+        { wch: 15 }, // Student ID
+        { wch: 25 }, // Student Name
+        { wch: 10 }, // Status
+        { wch: 15 }, // Scan Time
+    ];
+
+    const today = format(new Date(), 'yyyy-MM-dd');
+    XLSX.writeFile(workbook, `attendance-report-${today}.xlsx`);
+
+    toast({
+        title: "Export Successful",
+        description: "The attendance report has been downloaded."
+    })
+  };
+
   return (
     <>
       <div className="grid grid-cols-1 gap-6">
@@ -225,6 +261,10 @@ export default function AttendanceTracker() {
                 <Button variant="outline" onClick={handleMarkAbsent} disabled={isMarkingAbsent}>
                     {isMarkingAbsent ? <Loader2 className="animate-spin" /> : <UserX />}
                     Mark Absentees
+                </Button>
+                 <Button variant="outline" onClick={handleExportToExcel}>
+                    <FileSpreadsheet />
+                    Export to Excel
                 </Button>
             </div>
           </CardHeader>
