@@ -78,19 +78,37 @@ export default function ReportGenerator() {
         description: result.error,
       });
     } else if (result.reportData) {
+      // Pivot data to have dates as columns
+      const studentData: { [studentId: string]: { [key: string]: string } } = {};
+      const dateColumns = new Set<string>();
+
+      result.reportData.forEach(record => {
+        dateColumns.add(record.Date);
+        if (!studentData[record['Student ID']]) {
+          studentData[record['Student ID']] = {
+            'Student ID': record['Student ID'],
+            'Student Name': record['Student Name'],
+          };
+        }
+        studentData[record['Student ID']][record.Date] = record.Status;
+      });
+
+      const sortedDates = Array.from(dateColumns).sort();
+      const pivotedData = Object.values(studentData);
+
       const batchName = STUDENTS_DATA.find(b => b.id === selectedBatch)?.name || 'report';
       const reportFileName = `${batchName.replace(/\s+/g, '-')}-attendance-${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
       
-      const worksheet = XLSX.utils.json_to_sheet(result.reportData);
+      const worksheet = XLSX.utils.json_to_sheet(pivotedData, { header: ['Student ID', 'Student Name', ...sortedDates] });
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance Report');
       
-      worksheet['!cols'] = [
-        { wch: 25 }, // Student Name
+      const columnWidths = [
         { wch: 15 }, // Student ID
-        { wch: 15 }, // Date
-        { wch: 10 }, // Status
+        { wch: 25 }, // Student Name
+        ...sortedDates.map(() => ({ wch: 12 })) // Dates
       ];
+      worksheet['!cols'] = columnWidths;
 
       XLSX.writeFile(workbook, reportFileName);
 
