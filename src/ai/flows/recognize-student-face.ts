@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -11,6 +12,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { STUDENTS } from '@/lib/mock-data';
+import { googleAI } from '@genkit-ai/googleai';
 
 const RecognizeStudentFaceInputSchema = z.object({
   photoDataUri: z
@@ -55,7 +57,7 @@ const recognizeStudentFaceFlow = ai.defineFlow(
     outputSchema: RecognizeStudentFaceOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const { output } = await prompt(input, { model: googleAI.model('gemini-2.5-flash-preview') });
     return output!;
   }
 );
