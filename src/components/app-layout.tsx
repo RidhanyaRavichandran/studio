@@ -1,6 +1,8 @@
+
 'use client';
 
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BookMarked, LayoutDashboard, Users } from 'lucide-react';
 
@@ -24,9 +26,18 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { useToast } from '@/hooks/use-toast';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { toast } = useToast();
+
+  const handleActionClick = (action: string) => {
+    toast({
+      title: `${action} Clicked`,
+      description: `You can implement the ${action.toLowerCase()} functionality here.`,
+    });
+  };
 
   return (
     <SidebarProvider>
@@ -42,15 +53,19 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/" isActive={pathname === '/'}>
-                <LayoutDashboard />
-                Dashboard
+              <SidebarMenuButton asChild isActive={pathname === '/'}>
+                <Link href="/">
+                  <LayoutDashboard />
+                  Dashboard
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/roster" isActive={pathname === '/roster'}>
-                <Users />
-                Roster
+              <SidebarMenuButton asChild isActive={pathname === '/roster'}>
+                <Link href="/roster">
+                  <Users />
+                  Roster
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -74,10 +89,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleActionClick('Settings')}>Settings</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleActionClick('Support')}>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleActionClick('Logout')}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
