@@ -115,7 +115,7 @@ export default function RosterManagement() {
     setNewStudentId("");
     toast({
       title: "Student Added",
-      description: `Successfully added ${newStudentName} to batch.`,
+      description: `Successfully added ${newStudentName} to the selected batch.`,
     });
   };
 
