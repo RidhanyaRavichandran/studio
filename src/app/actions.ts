@@ -1,8 +1,10 @@
+
 'use server';
 
 import { generateStudentSummary, GenerateStudentSummaryInput } from '@/ai/flows/generate-student-summary';
 import { markAbsentStudents, MarkAbsentStudentsInput } from '@/ai/flows/mark-absent-students';
 import { recognizeStudentFace, RecognizeStudentFaceInput } from '@/ai/flows/recognize-student-face';
+import { generateAttendanceReport, GenerateAttendanceReportInput } from '@/ai/flows/generate-attendance-report';
 import { z } from 'zod';
 
 const generateSummarySchema = z.object({
@@ -60,5 +62,25 @@ export async function handleRecognizeFace(data: RecognizeStudentFaceInput) {
     } catch (e) {
         console.error(e);
         return { error: 'Failed to recognize face.' };
+    }
+}
+
+const generateAttendanceReportSchema = z.object({
+    batchId: z.string(),
+    startDate: z.string(),
+    endDate: z.string(),
+});
+
+export async function handleGenerateAttendanceReport(data: GenerateAttendanceReportInput) {
+    const validatedData = generateAttendanceReportSchema.safeParse(data);
+    if (!validatedData.success) {
+        return { error: 'Invalid input.' };
+    }
+    try {
+        const result = await generateAttendanceReport(validatedData.data);
+        return { reportData: result.reportData };
+    } catch (e) {
+        console.error(e);
+        return { error: 'Failed to generate attendance report.' };
     }
 }
