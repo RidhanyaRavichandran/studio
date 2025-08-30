@@ -1,7 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { BookMarked, LayoutDashboard } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { BookMarked, LayoutDashboard, Users } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -25,6 +26,8 @@ import {
 } from '@/components/ui/sidebar';
 
 export function AppLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -39,9 +42,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" isActive>
+              <SidebarMenuButton href="/" isActive={pathname === '/'}>
                 <LayoutDashboard />
                 Dashboard
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton href="/roster" isActive={pathname === '/roster'}>
+                <Users />
+                Roster
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

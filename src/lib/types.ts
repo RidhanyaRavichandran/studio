@@ -7,3 +7,9 @@ export interface Student {
 export interface ScannedStudent extends Student {
   scanTime: Date;
 }
+
+export interface Batch {
+  id: string;
+  name: string;
+  students: Student[];
+}
