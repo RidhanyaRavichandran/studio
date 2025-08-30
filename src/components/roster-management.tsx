@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { PlusCircle, Trash2, UserPlus } from "lucide-react";
+import { useState, useRef, type ChangeEvent } from "react";
+import { PlusCircle, Trash2, UserPlus, Edit } from "lucide-react";
 import { STUDENTS_DATA } from "@/lib/mock-data";
 import type { Student, Batch } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -46,15 +46,27 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import Image from "next/image";
 
 export default function RosterManagement() {
   const [batches, setBatches] = useState<Batch[]>(STUDENTS_DATA);
   const [newBatchName, setNewBatchName] = useState("");
+  
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentId, setNewStudentId] = useState("");
+  const [newStudentAvatar, setNewStudentAvatar] = useState<string | null>(null);
+  
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const [editingStudentBatchId, setEditingStudentBatchId] = useState<string | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
   const [selectedBatch, setSelectedBatch] = useState<string>(
     STUDENTS_DATA[0]?.id || ""
   );
+  
+  const addFileInputRef = useRef<HTMLInputElement>(null);
+  const editFileInputRef = useRef<HTMLInputElement>(null);
+
   const { toast } = useToast();
 
   const handleAddBatch = () => {
@@ -82,6 +94,17 @@ export default function RosterManagement() {
       description: `Successfully added batch: ${newBatchName}.`,
     });
   };
+  
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>, callback: (url: string) => void) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        callback(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleAddStudent = () => {
     if (!newStudentName.trim() || !newStudentId.trim() || !selectedBatch) {
@@ -108,7 +131,7 @@ export default function RosterManagement() {
     const newStudent: Student = {
       id: newStudentId.toUpperCase(),
       name: newStudentName,
-      avatarUrl: `https://picsum.photos/seed/${newStudentId}/100/100`,
+      avatarUrl: newStudentAvatar || `https://picsum.photos/seed/${newStudentId}/100/100`,
     };
 
     setBatches(
@@ -120,11 +143,49 @@ export default function RosterManagement() {
     );
     setNewStudentName("");
     setNewStudentId("");
+    setNewStudentAvatar(null);
+    if (addFileInputRef.current) {
+        addFileInputRef.current.value = "";
+    }
     toast({
       title: "Student Added",
       description: `Successfully added ${newStudentName} to the selected batch.`,
     });
   };
+  
+  const handleEditStudent = (student: Student, batchId: string) => {
+    setEditingStudent({ ...student });
+    setEditingStudentBatchId(batchId);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateStudent = () => {
+    if (!editingStudent || !editingStudentBatchId) return;
+
+    setBatches(batches.map(batch => {
+        if (batch.id === editingStudentBatchId) {
+            return {
+                ...batch,
+                students: batch.students.map(s => s.id === editingStudent.id ? editingStudent : s)
+            }
+        }
+        return batch;
+    }));
+
+    toast({
+        title: "Student Updated",
+        description: `${editingStudent.name}'s details have been updated.`,
+    });
+    
+    // Close and reset dialog state
+    setIsEditDialogOpen(false);
+    setEditingStudent(null);
+    setEditingStudentBatchId(null);
+     if (editFileInputRef.current) {
+        editFileInputRef.current.value = "";
+    }
+  };
+
 
   const handleDeleteStudent = (batchId: string, studentId: string) => {
     setBatches(
@@ -146,200 +207,289 @@ export default function RosterManagement() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Roster Management</CardTitle>
-            <CardDescription>
-              Manage student batches and their details.
-            </CardDescription>
-          </div>
-          <div className="flex gap-2">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button>
-                  <PlusCircle /> Add Batch
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add New Batch</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="batchName" className="text-right">
-                      Batch Name
-                    </Label>
-                    <Input
-                      id="batchName"
-                      value={newBatchName}
-                      onChange={(e) => setNewBatchName(e.target.value)}
-                      className="col-span-3"
-                      placeholder="e.g., Batch C - Morning"
-                    />
+    <>
+      <div className="grid grid-cols-1 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Roster Management</CardTitle>
+              <CardDescription>
+                Manage student batches and their details.
+              </CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button>
+                    <PlusCircle /> Add Batch
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Batch</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="batchName" className="text-right">
+                        Batch Name
+                      </Label>
+                      <Input
+                        id="batchName"
+                        value={newBatchName}
+                        onChange={(e) => setNewBatchName(e.target.value)}
+                        className="col-span-3"
+                        placeholder="e.g., Batch C - Morning"
+                      />
+                    </div>
                   </div>
-                </div>
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button onClick={handleAddBatch}>Add Batch</Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="outline" disabled={batches.length === 0}>
-                  <UserPlus /> Add Student
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add New Student</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="studentId" className="text-right">
-                      Student ID
-                    </Label>
-                    <Input
-                      id="studentId"
-                      value={newStudentId}
-                      onChange={(e) => setNewStudentId(e.target.value)}
-                      className="col-span-3"
-                      placeholder="e.g., S016"
-                    />
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button onClick={handleAddBatch}>Add Batch</Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" disabled={batches.length === 0}>
+                    <UserPlus /> Add Student
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Student</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label className="text-right">Photo</Label>
+                        <div className="col-span-3 flex items-center gap-4">
+                            <Avatar className="h-16 w-16">
+                                <AvatarImage src={newStudentAvatar || `https://picsum.photos/seed/placeholder/100/100`} alt="New Student" />
+                                <AvatarFallback>??</AvatarFallback>
+                            </Avatar>
+                            <Input 
+                                id="studentPhoto"
+                                type="file"
+                                accept="image/*"
+                                ref={addFileInputRef}
+                                onChange={(e) => handleImageChange(e, setNewStudentAvatar)}
+                                className="col-span-3"
+                            />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="studentId" className="text-right">
+                        Student ID
+                      </Label>
+                      <Input
+                        id="studentId"
+                        value={newStudentId}
+                        onChange={(e) => setNewStudentId(e.target.value)}
+                        className="col-span-3"
+                        placeholder="e.g., S016"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="studentName" className="text-right">
+                        Student Name
+                      </Label>
+                      <Input
+                        id="studentName"
+                        value={newStudentName}
+                        onChange={(e) => setNewStudentName(e.target.value)}
+                        className="col-span-3"
+                        placeholder="e.g., John Doe"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="batch" className="text-right">
+                        Batch
+                      </Label>
+                      <Select onValueChange={setSelectedBatch} value={selectedBatch}>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Select a batch" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {batches.map((batch) => (
+                            <SelectItem key={batch.id} value={batch.id}>
+                              {batch.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="studentName" className="text-right">
-                      Student Name
-                    </Label>
-                    <Input
-                      id="studentName"
-                      value={newStudentName}
-                      onChange={(e) => setNewStudentName(e.target.value)}
-                      className="col-span-3"
-                      placeholder="e.g., John Doe"
-                    />
-                  </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="batch" className="text-right">
-                      Batch
-                    </Label>
-                    <Select onValueChange={setSelectedBatch} value={selectedBatch}>
-                      <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Select a batch" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {batches.map((batch) => (
-                          <SelectItem key={batch.id} value={batch.id}>
-                            {batch.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button onClick={handleAddStudent}>Add Student</Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {batches.length > 0 ? (
-            <Accordion
-              type="single"
-              collapsible
-              defaultValue={batches[0]?.id}
-            >
-              {batches.map((batch) => (
-                <AccordionItem value={batch.id} key={batch.id}>
-                  <AccordionTrigger className="text-lg font-medium">
-                    {batch.name} ({batch.students.length} students)
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="rounded-lg border">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="w-[100px]">ID</TableHead>
-                            <TableHead>Name</TableHead>
-                            <TableHead className="text-right">
-                              Actions
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {batch.students.length > 0 ? (
-                            batch.students.map((student) => (
-                              <TableRow key={student.id}>
-                                <TableCell className="font-medium">
-                                  {student.id}
-                                </TableCell>
-                                <TableCell>
-                                  <div className="flex items-center gap-3">
-                                    <Avatar>
-                                      <AvatarImage
-                                        src={student.avatarUrl}
-                                        alt={student.name}
-                                        data-ai-hint="student person"
-                                      />
-                                      <AvatarFallback>
-                                        {student.name.charAt(0)}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <span className="font-medium">
-                                      {student.name}
-                                    </span>
-                                  </div>
-                                </TableCell>
-                                <TableCell className="text-right">
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() =>
-                                      handleDeleteStudent(
-                                        batch.id,
-                                        student.id
-                                      )
-                                    }
-                                  >
-                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                  </Button>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button onClick={handleAddStudent}>Add Student</Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {batches.length > 0 ? (
+              <Accordion
+                type="single"
+                collapsible
+                defaultValue={batches[0]?.id}
+              >
+                {batches.map((batch) => (
+                  <AccordionItem value={batch.id} key={batch.id}>
+                    <AccordionTrigger className="text-lg font-medium">
+                      {batch.name} ({batch.students.length} students)
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <div className="rounded-lg border">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="w-[100px]">ID</TableHead>
+                              <TableHead>Name</TableHead>
+                              <TableHead className="text-right">
+                                Actions
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {batch.students.length > 0 ? (
+                              batch.students.map((student) => (
+                                <TableRow key={student.id}>
+                                  <TableCell className="font-medium">
+                                    {student.id}
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-3">
+                                      <Avatar>
+                                        <AvatarImage
+                                          src={student.avatarUrl}
+                                          alt={student.name}
+                                          data-ai-hint="student person"
+                                        />
+                                        <AvatarFallback>
+                                          {student.name.charAt(0)}
+                                        </AvatarFallback>
+                                      </Avatar>
+                                      <span className="font-medium">
+                                        {student.name}
+                                      </span>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="text-right">
+                                     <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() =>
+                                        handleEditStudent(
+                                          student,
+                                          batch.id
+                                        )
+                                      }
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() =>
+                                        handleDeleteStudent(
+                                          batch.id,
+                                          student.id
+                                        )
+                                      }
+                                    >
+                                      <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  </TableCell>
+                                </TableRow>
+                              ))
+                            ) : (
+                              <TableRow>
+                                <TableCell
+                                  colSpan={3}
+                                  className="h-24 text-center"
+                                >
+                                  No students in this batch yet.
                                 </TableCell>
                               </TableRow>
-                            ))
-                          ) : (
-                            <TableRow>
-                              <TableCell
-                                colSpan={3}
-                                className="h-24 text-center"
-                              >
-                                No students in this batch yet.
-                              </TableCell>
-                            </TableRow>
-                          )}
-                        </TableBody>
-                      </Table>
+                            )}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <div className="text-center text-muted-foreground py-12">
+                <p>No batches found.</p>
+                <p className="text-sm">
+                  Get started by adding a new batch.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+       {/* Edit Student Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Student</DialogTitle>
+          </DialogHeader>
+          {editingStudent && (
+             <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label className="text-right">Photo</Label>
+                    <div className="col-span-3 flex items-center gap-4">
+                        <Avatar className="h-16 w-16">
+                            <AvatarImage src={editingStudent.avatarUrl} alt={editingStudent.name} />
+                            <AvatarFallback>{editingStudent.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <Input 
+                            id="editStudentPhoto"
+                            type="file"
+                            accept="image/*"
+                            ref={editFileInputRef}
+                            onChange={(e) => handleImageChange(e, (url) => setEditingStudent({...editingStudent, avatarUrl: url}))}
+                            className="col-span-3"
+                        />
                     </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          ) : (
-            <div className="text-center text-muted-foreground py-12">
-              <p>No batches found.</p>
-              <p className="text-sm">
-                Get started by adding a new batch.
-              </p>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="editStudentId" className="text-right">
+                    Student ID
+                    </Label>
+                    <Input
+                    id="editStudentId"
+                    value={editingStudent.id}
+                    className="col-span-3"
+                    disabled
+                    />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="editStudentName" className="text-right">
+                    Student Name
+                    </Label>
+                    <Input
+                    id="editStudentName"
+                    value={editingStudent.name}
+                    onChange={(e) => setEditingStudent({...editingStudent, name: e.target.value})}
+                    className="col-span-3"
+                    />
+                </div>
             </div>
           )}
-        </CardContent>
-      </Card>
-    </div>
+          <DialogFooter>
+            <DialogClose asChild>
+                <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+            </DialogClose>
+            <Button onClick={handleUpdateStudent}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
