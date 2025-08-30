@@ -1,7 +1,8 @@
+
 "use client";
 
-import { useState } from "react";
-import { QrCode, UserX, Loader2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { QrCode, UserX, Loader2, CameraOff } from "lucide-react";
 import { format } from "date-fns";
 import { STUDENTS, ALL_STUDENT_IDS } from "@/lib/mock-data";
 import type { Student, ScannedStudent } from "@/lib/types";
@@ -11,13 +12,48 @@ import AttendanceTable from "./attendance-table";
 import StudentSummaryDialog from "./student-summary-dialog";
 import { handleMarkAbsentees } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+
 
 export default function AttendanceTracker() {
   const [scannedStudents, setScannedStudents] = useState<ScannedStudent[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isMarkingAbsent, setIsMarkingAbsent] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this app.',
+        });
+      }
+    };
+
+    getCameraPermission();
+    
+    return () => {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
+    }
+  }, [toast]);
+
 
   const handleScan = () => {
     const unScannedStudents = STUDENTS.filter(
@@ -36,6 +72,10 @@ export default function AttendanceTracker() {
       { ...newStudent, scanTime: new Date() },
       ...prev,
     ]);
+     toast({
+        title: "Student Scanned",
+        description: `${newStudent.name} has been marked as present.`,
+      });
   };
 
   const handleRowClick = (student: Student) => {
@@ -89,11 +129,36 @@ export default function AttendanceTracker() {
                 Mark Absentees
             </Button>
           </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center gap-8 p-8">
-            <Button size="lg" className="h-16 px-10 text-xl" onClick={handleScan}>
-              <QrCode className="mr-4 h-8 w-8" />
-              Scan Student ID
-            </Button>
+          <CardContent className="grid gap-8 md:grid-cols-2">
+            <div className="flex flex-col items-center justify-center gap-4">
+               <div className="w-full aspect-video bg-muted rounded-md flex items-center justify-center relative overflow-hidden">
+                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                {hasCameraPermission === false && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80">
+                    <CameraOff className="h-12 w-12 text-muted-foreground" />
+                    <p className="text-muted-foreground mt-2">Camera not available</p>
+                  </div>
+                )}
+                 {hasCameraPermission === null && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80">
+                    <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
+                    <p className="text-muted-foreground mt-2">Accessing camera...</p>
+                  </div>
+                )}
+              </div>
+              <Button size="lg" className="w-full" onClick={handleScan} disabled={!hasCameraPermission}>
+                  <QrCode className="mr-2 h-6 w-6" />
+                  Scan Student ID
+              </Button>
+              {hasCameraPermission === false && (
+                <Alert variant="destructive">
+                  <AlertTitle>Camera Access Required</AlertTitle>
+                  <AlertDescription>
+                    Please allow camera access in your browser settings to use this feature.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </div>
             <div className="w-full">
               <h3 className="mb-4 text-lg font-medium">
                 Scanned Students ({scannedStudents.length}/{STUDENTS.length})
