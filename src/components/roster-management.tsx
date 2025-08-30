@@ -53,7 +53,7 @@ export default function RosterManagement() {
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentId, setNewStudentId] = useState("");
   const [selectedBatch, setSelectedBatch] = useState<string>(
-    batches[0]?.id || ""
+    STUDENTS_DATA[0]?.id || ""
   );
   const { toast } = useToast();
 
@@ -71,7 +71,8 @@ export default function RosterManagement() {
       name: newBatchName,
       students: [],
     };
-    setBatches([...batches, newBatch]);
+    const updatedBatches = [...batches, newBatch];
+    setBatches(updatedBatches);
     if (batches.length === 0) {
       setSelectedBatch(newBatch.id);
     }
@@ -249,7 +250,7 @@ export default function RosterManagement() {
           </div>
         </CardHeader>
         <CardContent>
-          <Accordion type="single" collapsible defaultValue={batches[0]?.id}>
+          <Accordion type="single" collapsible defaultValue={STUDENTS_DATA[0]?.id}>
             {batches.map((batch) => (
               <AccordionItem value={batch.id} key={batch.id}>
                 <AccordionTrigger className="text-lg font-medium">
