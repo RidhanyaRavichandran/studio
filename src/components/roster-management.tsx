@@ -189,7 +189,7 @@ export default function RosterManagement() {
             </Dialog>
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="outline">
+                <Button variant="outline" disabled={batches.length === 0}>
                   <UserPlus /> Add Student
                 </Button>
               </DialogTrigger>
@@ -250,73 +250,94 @@ export default function RosterManagement() {
           </div>
         </CardHeader>
         <CardContent>
-          <Accordion type="single" collapsible defaultValue={STUDENTS_DATA[0]?.id}>
-            {batches.map((batch) => (
-              <AccordionItem value={batch.id} key={batch.id}>
-                <AccordionTrigger className="text-lg font-medium">
-                  {batch.name} ({batch.students.length} students)
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="rounded-lg border">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead className="w-[100px]">ID</TableHead>
-                          <TableHead>Name</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {batch.students.length > 0 ? (
-                          batch.students.map((student) => (
-                            <TableRow key={student.id}>
-                              <TableCell className="font-medium">
-                                {student.id}
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-3">
-                                  <Avatar>
-                                    <AvatarImage
-                                      src={student.avatarUrl}
-                                      alt={student.name}
-                                      data-ai-hint="student person"
-                                    />
-                                    <AvatarFallback>
-                                      {student.name.charAt(0)}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <span className="font-medium">
-                                    {student.name}
-                                  </span>
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() =>
-                                    handleDeleteStudent(batch.id, student.id)
-                                  }
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
+          {batches.length > 0 ? (
+            <Accordion
+              type="single"
+              collapsible
+              defaultValue={batches[0]?.id}
+            >
+              {batches.map((batch) => (
+                <AccordionItem value={batch.id} key={batch.id}>
+                  <AccordionTrigger className="text-lg font-medium">
+                    {batch.name} ({batch.students.length} students)
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="rounded-lg border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="w-[100px]">ID</TableHead>
+                            <TableHead>Name</TableHead>
+                            <TableHead className="text-right">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {batch.students.length > 0 ? (
+                            batch.students.map((student) => (
+                              <TableRow key={student.id}>
+                                <TableCell className="font-medium">
+                                  {student.id}
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex items-center gap-3">
+                                    <Avatar>
+                                      <AvatarImage
+                                        src={student.avatarUrl}
+                                        alt={student.name}
+                                        data-ai-hint="student person"
+                                      />
+                                      <AvatarFallback>
+                                        {student.name.charAt(0)}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <span className="font-medium">
+                                      {student.name}
+                                    </span>
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                      handleDeleteStudent(
+                                        batch.id,
+                                        student.id
+                                      )
+                                    }
+                                  >
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                  </Button>
+                                </TableCell>
+                              </TableRow>
+                            ))
+                          ) : (
+                            <TableRow>
+                              <TableCell
+                                colSpan={3}
+                                className="h-24 text-center"
+                              >
+                                No students in this batch yet.
                               </TableCell>
                             </TableRow>
-                          ))
-                        ) : (
-                          <TableRow>
-                            <TableCell colSpan={3} className="h-24 text-center">
-                              No students in this batch yet.
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          ) : (
+            <div className="text-center text-muted-foreground py-12">
+              <p>No batches found.</p>
+              <p className="text-sm">
+                Get started by adding a new batch.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
