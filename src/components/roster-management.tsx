@@ -52,7 +52,9 @@ export default function RosterManagement() {
   const [newBatchName, setNewBatchName] = useState("");
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentId, setNewStudentId] = useState("");
-  const [selectedBatch, setSelectedBatch] = useState<string>(batches[0]?.id || "");
+  const [selectedBatch, setSelectedBatch] = useState<string>(
+    batches[0]?.id || ""
+  );
   const { toast } = useToast();
 
   const handleAddBatch = () => {
@@ -70,6 +72,9 @@ export default function RosterManagement() {
       students: [],
     };
     setBatches([...batches, newBatch]);
+    if (batches.length === 0) {
+      setSelectedBatch(newBatch.id);
+    }
     setNewBatchName("");
     toast({
       title: "Batch Added",
@@ -87,16 +92,17 @@ export default function RosterManagement() {
       return;
     }
 
-    const studentExists = batches.some(b => b.students.some(s => s.id === newStudentId));
+    const studentExists = batches.some((b) =>
+      b.students.some((s) => s.id === newStudentId)
+    );
     if (studentExists) {
-        toast({
-            variant: "destructive",
-            title: "Student ID exists",
-            description: "A student with this ID already exists.",
-        });
-        return;
+      toast({
+        variant: "destructive",
+        title: "Student ID exists",
+        description: "A student with this ID already exists.",
+      });
+      return;
     }
-
 
     const newStudent: Student = {
       id: newStudentId.toUpperCase(),
@@ -219,7 +225,7 @@ export default function RosterManagement() {
                     <Label htmlFor="batch" className="text-right">
                       Batch
                     </Label>
-                    <Select onValueChange={setSelectedBatch} defaultValue={selectedBatch}>
+                    <Select onValueChange={setSelectedBatch} value={selectedBatch}>
                       <SelectTrigger className="col-span-3">
                         <SelectValue placeholder="Select a batch" />
                       </SelectTrigger>
