@@ -1,0 +1,21 @@
+import type { Student } from "@/lib/types";
+
+export const STUDENTS: Student[] = [
+  { id: "S001", name: "Liam Johnson", avatarUrl: "https://picsum.photos/seed/liam/100/100" },
+  { id: "S002", name: "Olivia Smith", avatarUrl: "https://picsum.photos/seed/olivia/100/100" },
+  { id: "S003", name: "Noah Williams", avatarUrl: "https://picsum.photos/seed/noah/100/100" },
+  { id: "S004", name: "Emma Brown", avatarUrl: "https://picsum.photos/seed/emma/100/100" },
+  { id: "S005", name: "Oliver Jones", avatarUrl: "https://picsum.photos/seed/oliver/100/100" },
+  { id: "S006", name: "Ava Garcia", avatarUrl: "https://picsum.photos/seed/ava/100/100" },
+  { id: "S007", name: "Elijah Miller", avatarUrl: "https://picsum.photos/seed/elijah/100/100" },
+  { id: "S008", name: "Charlotte Davis", avatarUrl: "https://picsum.photos/seed/charlotte/100/100" },
+  { id: "S009", name: "James Rodriguez", avatarUrl: "https://picsum.photos/seed/james/100/100" },
+  { id: "S010", name: "Sophia Martinez", avatarUrl: "https://picsum.photos/seed/sophia/100/100" },
+  { id: "S011", name: "Benjamin Hernandez", avatarUrl: "https://picsum.photos/seed/benjamin/100/100" },
+  { id: "S012", name: "Isabella Lopez", avatarUrl: "https://picsum.photos/seed/isabella/100/100" },
+  { id: "S013", name: "Lucas Gonzalez", avatarUrl: "https://picsum.photos/seed/lucas/100/100" },
+  { id: "S014", name: "Mia Wilson", avatarUrl: "https://picsum.photos/seed/mia/100/100" },
+  { id: "S015", name: "Henry Anderson", avatarUrl: "https://picsum.photos/seed/henry/100/100" },
+];
+
+export const ALL_STUDENT_IDS = STUDENTS.map(s => s.id);
