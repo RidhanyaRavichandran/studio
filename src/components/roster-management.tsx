@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, type ChangeEvent } from "react";
-import { PlusCircle, Trash2, UserPlus, Edit } from "lucide-react";
+import { PlusCircle, Trash2, UserPlus, Edit, Pencil } from "lucide-react";
 import { STUDENTS_DATA } from "@/lib/mock-data";
 import type { Student, Batch } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,16 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -59,6 +69,13 @@ export default function RosterManagement() {
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [editingStudentBatchId, setEditingStudentBatchId] = useState<string | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
+  const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
+  const [isEditBatchDialogOpen, setIsEditBatchDialogOpen] = useState(false);
+  
+  const [deletingBatch, setDeletingBatch] = useState<Batch | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
 
   const [selectedBatch, setSelectedBatch] = useState<string>(
     STUDENTS_DATA[0]?.id || ""
@@ -93,6 +110,45 @@ export default function RosterManagement() {
       title: "Batch Added",
       description: `Successfully added batch: ${newBatchName}.`,
     });
+  };
+
+  const handleEditBatch = (batch: Batch) => {
+    setEditingBatch({ ...batch });
+    setIsEditBatchDialogOpen(true);
+  };
+
+  const handleUpdateBatch = () => {
+    if (!editingBatch || !editingBatch.name.trim()) {
+        toast({
+            variant: "destructive",
+            title: "Invalid Batch Name",
+            description: "Batch name cannot be empty.",
+        });
+        return;
+    }
+    setBatches(batches.map(b => b.id === editingBatch.id ? editingBatch : b));
+    toast({
+        title: "Batch Updated",
+        description: `The batch has been renamed to "${editingBatch.name}".`,
+    });
+    setIsEditBatchDialogOpen(false);
+    setEditingBatch(null);
+  }
+
+  const confirmDeleteBatch = (batch: Batch) => {
+    setDeletingBatch(batch);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDeleteBatch = () => {
+    if (!deletingBatch) return;
+    setBatches(batches.filter(b => b.id !== deletingBatch.id));
+    toast({
+      title: "Batch Deleted",
+      description: `The batch "${deletingBatch.name}" has been deleted.`,
+    });
+    setIsDeleteDialogOpen(false);
+    setDeletingBatch(null);
   };
   
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>, callback: (url: string) => void) => {
@@ -337,9 +393,19 @@ export default function RosterManagement() {
               >
                 {batches.map((batch) => (
                   <AccordionItem value={batch.id} key={batch.id}>
-                    <AccordionTrigger className="text-lg font-medium">
-                      {batch.name} ({batch.students.length} students)
-                    </AccordionTrigger>
+                    <div className="flex items-center w-full">
+                        <AccordionTrigger className="text-lg font-medium flex-1">
+                            {batch.name} ({batch.students.length} students)
+                        </AccordionTrigger>
+                        <div className="flex gap-1 ml-2">
+                           <Button variant="ghost" size="icon" onClick={() => handleEditBatch(batch)}>
+                                <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => confirmDeleteBatch(batch)}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                        </div>
+                    </div>
                     <AccordionContent>
                       <div className="rounded-lg border">
                         <Table>
@@ -490,6 +556,54 @@ export default function RosterManagement() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      
+       {/* Edit Batch Dialog */}
+        <Dialog open={isEditBatchDialogOpen} onOpenChange={setIsEditBatchDialogOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit Batch Name</DialogTitle>
+                </DialogHeader>
+                {editingBatch && (
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="editBatchName" className="text-right">
+                                Name
+                            </Label>
+                            <Input
+                                id="editBatchName"
+                                value={editingBatch.name}
+                                onChange={(e) => setEditingBatch({ ...editingBatch, name: e.target.value })}
+                                className="col-span-3"
+                            />
+                        </div>
+                    </div>
+                )}
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsEditBatchDialogOpen(false)}>Cancel</Button>
+                    <Button onClick={handleUpdateBatch}>Save Changes</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+        {/* Delete Batch Confirmation Dialog */}
+        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the
+                        <span className="font-semibold"> {deletingBatch?.name} </span>
+                         batch and all its students.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteBatch}>Continue</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     </>
   );
 }
+
+    
