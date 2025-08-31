@@ -66,6 +66,7 @@ export default function RosterManagement() {
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentId, setNewStudentId] = useState("");
   const [newStudentEmail, setNewStudentEmail] = useState("");
+  const [newStudentPhone, setNewStudentPhone] = useState("");
   const [newStudentAvatar, setNewStudentAvatar] = useState<string | null>(null);
   
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
@@ -165,7 +166,7 @@ export default function RosterManagement() {
   };
 
   const handleAddStudent = () => {
-    if (!newStudentName.trim() || !newStudentId.trim() || !newStudentEmail.trim() || !selectedBatch) {
+    if (!newStudentName.trim() || !newStudentId.trim() || !newStudentEmail.trim() || !newStudentPhone.trim() || !selectedBatch) {
       toast({
         variant: "destructive",
         title: "Invalid Student Details",
@@ -190,6 +191,7 @@ export default function RosterManagement() {
       id: newStudentId.toUpperCase(),
       name: newStudentName,
       email: newStudentEmail,
+      phone: newStudentPhone,
       avatarUrl: newStudentAvatar || `https://picsum.photos/seed/${newStudentId}/100/100`,
     };
 
@@ -203,6 +205,7 @@ export default function RosterManagement() {
     setNewStudentName("");
     setNewStudentId("");
     setNewStudentEmail("");
+    setNewStudentPhone("");
     setNewStudentAvatar(null);
     if (addFileInputRef.current) {
         addFileInputRef.current.value = "";
@@ -374,6 +377,19 @@ export default function RosterManagement() {
                         placeholder="e.g., john.doe@example.com"
                       />
                     </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="studentPhone" className="text-right">
+                        Phone
+                      </Label>
+                      <Input
+                        id="studentPhone"
+                        value={newStudentPhone}
+                        onChange={(e) => setNewStudentPhone(e.target.value)}
+                        className="col-span-3"
+                        type="tel"
+                        placeholder="e.g., 555-1234"
+                      />
+                    </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="batch" className="text-right">
                         Batch
@@ -431,6 +447,7 @@ export default function RosterManagement() {
                               <TableHead className="w-[100px]">ID</TableHead>
                               <TableHead>Name</TableHead>
                               <TableHead>Email</TableHead>
+                              <TableHead>Phone</TableHead>
                               <TableHead className="text-right">
                                 Actions
                               </TableHead>
@@ -461,6 +478,7 @@ export default function RosterManagement() {
                                     </div>
                                   </TableCell>
                                   <TableCell>{student.email}</TableCell>
+                                  <TableCell>{student.phone}</TableCell>
                                   <TableCell className="text-right">
                                      <Button
                                       variant="ghost"
@@ -492,7 +510,7 @@ export default function RosterManagement() {
                             ) : (
                               <TableRow>
                                 <TableCell
-                                  colSpan={4}
+                                  colSpan={5}
                                   className="h-24 text-center"
                                 >
                                   No students in this batch yet.
@@ -575,6 +593,18 @@ export default function RosterManagement() {
                     onChange={(e) => setEditingStudent({...editingStudent, email: e.target.value})}
                     className="col-span-3"
                     type="email"
+                    />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="editStudentPhone" className="text-right">
+                    Phone
+                    </Label>
+                    <Input
+                    id="editStudentPhone"
+                    value={editingStudent.phone}
+                    onChange={(e) => setEditingStudent({...editingStudent, phone: e.target.value})}
+                    className="col-span-3"
+                    type="tel"
                     />
                 </div>
             </div>

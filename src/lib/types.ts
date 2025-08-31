@@ -3,6 +3,7 @@ export interface Student {
   name: string;
   avatarUrl: string;
   email: string;
+  phone: string;
 }
 
 export interface ScannedStudent extends Student {
