@@ -57,7 +57,7 @@ const recognizeStudentFaceFlow = ai.defineFlow(
     outputSchema: RecognizeStudentFaceOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input, { model: googleAI.model('gemini-2.5-flash-preview') });
+    const { output } = await prompt(input, { model: googleAI.model('gemini-pro-vision') });
     return output!;
   }
 );

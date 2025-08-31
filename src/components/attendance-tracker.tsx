@@ -2,15 +2,16 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { UserX, Loader2, CameraOff, ScanFace, FileSpreadsheet, User } from "lucide-react";
+import { UserX, Loader2, CameraOff, QrCode, FileSpreadsheet, User } from "lucide-react";
 import { format } from "date-fns";
+import jsQR from "jsqr";
 import { STUDENTS } from "@/lib/mock-data";
 import type { Student, ScannedStudent } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import AttendanceTable from "./attendance-table";
 import StudentSummaryDialog from "./student-summary-dialog";
-import { handleMarkAbsentees, handleRecognizeFace } from "@/app/actions";
+import { handleMarkAbsentees } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "./ui/input";
@@ -22,11 +23,12 @@ export default function AttendanceTracker() {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isMarkingAbsent, setIsMarkingAbsent] = useState(false);
-  const [isRecognizing, setIsRecognizing] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
   const [manualStudentId, setManualStudentId] = useState("");
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const requestRef = useRef<number>();
   const { toast } = useToast();
 
   const handleScanResult = (studentId: string | undefined) => {
@@ -60,53 +62,47 @@ export default function AttendanceTracker() {
     } else {
       toast({
         variant: "destructive",
-        title: "Invalid ID",
-        description: "This does not correspond to a valid student.",
+        title: "Invalid QR Code",
+        description: "This QR code does not correspond to a valid student.",
       });
     }
-    setIsRecognizing(false);
   };
   
-  const handleFaceScan = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
+  const tick = () => {
+    if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        const context = canvas.getContext('2d');
 
-    setIsRecognizing(true);
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    const context = canvas.getContext('2d');
-
-    if (context) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const photoDataUri = canvas.toDataURL('image/jpeg');
-
-      const result = await handleRecognizeFace({ photoDataUri });
-      
-      if (result.error) {
-        toast({
-          variant: "destructive",
-          title: "Face Recognition Error",
-          description: result.error,
-        });
-        setIsRecognizing(false);
-      } else {
-        handleScanResult(result.studentId);
-      }
-    } else {
-        setIsRecognizing(false);
+        if(context){
+            canvas.height = video.videoHeight;
+            canvas.width = video.videoWidth;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "dontInvert",
+            });
+            if (code) {
+                handleScanResult(code.data);
+                // To avoid multiple scans of the same code, we can add a small delay
+                // or stop scanning after a successful scan. For this app, we'll let the
+                // existing logic prevent re-adding the same student.
+            }
+        }
     }
-  }
-
+    requestRef.current = requestAnimationFrame(tick);
+  };
+  
   useEffect(() => {
     const getCameraPermission = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         setHasCameraPermission(true);
 
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
+        requestRef.current = requestAnimationFrame(tick);
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
@@ -121,6 +117,9 @@ export default function AttendanceTracker() {
     getCameraPermission();
     
     return () => {
+        if(requestRef.current){
+            cancelAnimationFrame(requestRef.current);
+        }
         if (videoRef.current && videoRef.current.srcObject) {
             const stream = videoRef.current.srcObject as MediaStream;
             stream.getTracks().forEach(track => track.stop());
@@ -238,6 +237,13 @@ export default function AttendanceTracker() {
                <div className="w-full aspect-video bg-muted rounded-md flex items-center justify-center relative overflow-hidden">
                 <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
                 <canvas ref={canvasRef} className="hidden" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-transparent pointer-events-none">
+                    <div className="w-64 h-64 border-4 border-primary/50 rounded-lg border-dashed" />
+                    <div className="mt-4 text-center p-2 rounded-md bg-background/80">
+                        <p className="font-semibold text-primary flex items-center gap-2"><QrCode /> Point camera at a student's QR code</p>
+                    </div>
+                </div>
+
                 {hasCameraPermission === false && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80">
                     <CameraOff className="h-12 w-12 text-muted-foreground" />
@@ -251,10 +257,7 @@ export default function AttendanceTracker() {
                   </div>
                 )}
               </div>
-              <Button onClick={handleFaceScan} disabled={isRecognizing || hasCameraPermission !== true}>
-                  {isRecognizing ? <Loader2 className="animate-spin"/> : <ScanFace />}
-                  Scan Face
-              </Button>
+
               {hasCameraPermission === false && (
                 <Alert variant="destructive">
                   <AlertTitle>Camera Access Required</AlertTitle>

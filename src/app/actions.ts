@@ -3,7 +3,6 @@
 
 import { generateStudentSummary, GenerateStudentSummaryInput } from '@/ai/flows/generate-student-summary';
 import { markAbsentStudents, MarkAbsentStudentsInput } from '@/ai/flows/mark-absent-students';
-import { recognizeStudentFace, RecognizeStudentFaceInput } from '@/ai/flows/recognize-student-face';
 import { generateAttendanceReport, GenerateAttendanceReportInput } from '@/ai/flows/generate-attendance-report';
 import { z } from 'zod';
 import type { Student } from '@/lib/types';
@@ -34,6 +33,7 @@ const absentStudentSchema = z.object({
     name: z.string(),
     email: z.string(),
     avatarUrl: z.string(),
+    phone: z.string(),
 });
 
 const markAbsentSchema = z.object({
@@ -54,24 +54,6 @@ export async function handleMarkAbsentees(data: MarkAbsentStudentsInput) {
     console.error(e);
     return { error: 'Failed to mark absentees.' };
   }
-}
-
-const recognizeFaceSchema = z.object({
-    photoDataUri: z.string(),
-});
-
-export async function handleRecognizeFace(data: RecognizeStudentFaceInput) {
-    const validatedData = recognizeFaceSchema.safeParse(data);
-    if (!validatedData.success) {
-        return { error: 'Invalid input.' };
-    }
-    try {
-        const result = await recognizeStudentFace(validatedData.data);
-        return { studentId: result.studentId };
-    } catch (e) {
-        console.error(e);
-        return { error: 'Failed to recognize face.' };
-    }
 }
 
 const generateAttendanceReportSchema = z.object({
