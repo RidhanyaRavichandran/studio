@@ -133,10 +133,6 @@ export default function AttendanceTracker() {
 
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          // QR scanning is disabled by default to prefer face scanning
-          // videoRef.current.addEventListener("loadeddata", () => {
-          //    animationFrameId = requestAnimationFrame(tick);
-          // });
         }
       } catch (error) {
         console.error('Error accessing camera:', error);
@@ -185,9 +181,9 @@ export default function AttendanceTracker() {
   const handleMarkAbsent = async () => {
     setIsMarkingAbsent(true);
     const presentIds = new Set(scannedStudents.map(s => s.id));
-    const absentIds = ALL_STUDENT_IDS.filter(id => !presentIds.has(id));
+    const absentStudents = STUDENTS.filter(student => !presentIds.has(student.id));
 
-    if (absentIds.length === 0) {
+    if (absentStudents.length === 0) {
         toast({
             title: "All students are present!",
             description: "No students to mark as absent."
@@ -197,7 +193,7 @@ export default function AttendanceTracker() {
     }
 
     const today = new Date().toISOString().split('T')[0];
-    const result = await handleMarkAbsentees({ studentIds: absentIds, date: today });
+    const result = await handleMarkAbsentees({ absentStudents, date: today });
     
     if (result.error) {
         toast({

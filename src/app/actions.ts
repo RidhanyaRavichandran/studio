@@ -6,6 +6,7 @@ import { markAbsentStudents, MarkAbsentStudentsInput } from '@/ai/flows/mark-abs
 import { recognizeStudentFace, RecognizeStudentFaceInput } from '@/ai/flows/recognize-student-face';
 import { generateAttendanceReport, GenerateAttendanceReportInput } from '@/ai/flows/generate-attendance-report';
 import { z } from 'zod';
+import type { Student } from '@/lib/types';
 
 const generateSummarySchema = z.object({
   studentName: z.string(),
@@ -28,10 +29,18 @@ export async function handleGenerateSummary(data: GenerateStudentSummaryInput) {
   }
 }
 
+const absentStudentSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.string(),
+    avatarUrl: z.string(),
+});
+
 const markAbsentSchema = z.object({
-  studentIds: z.array(z.string()),
+  absentStudents: z.array(absentStudentSchema),
   date: z.string(),
 });
+
 
 export async function handleMarkAbsentees(data: MarkAbsentStudentsInput) {
   const validatedData = markAbsentSchema.safeParse(data);
