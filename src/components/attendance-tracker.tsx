@@ -2,9 +2,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { QrCode, UserX, Loader2, CameraOff, Camera, User, ScanFace, FileSpreadsheet } from "lucide-react";
+import { UserX, Loader2, CameraOff, ScanFace, FileSpreadsheet, User } from "lucide-react";
 import { format } from "date-fns";
-import { STUDENTS, ALL_STUDENT_IDS } from "@/lib/mock-data";
+import { STUDENTS } from "@/lib/mock-data";
 import type { Student, ScannedStudent } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +13,6 @@ import StudentSummaryDialog from "./student-summary-dialog";
 import { handleMarkAbsentees, handleRecognizeFace } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import jsQR from "jsqr";
 import { Input } from "./ui/input";
 import * as XLSX from "xlsx";
 
@@ -61,71 +60,45 @@ export default function AttendanceTracker() {
     } else {
       toast({
         variant: "destructive",
-        title: "Invalid ID or QR Code",
+        title: "Invalid ID",
         description: "This does not correspond to a valid student.",
       });
     }
+    setIsRecognizing(false);
   };
   
-  const handleQrScan = (code: string) => {
-    handleScanResult(code);
-  }
-
   const handleFaceScan = async () => {
-    if (videoRef.current && canvasRef.current) {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d');
+    if (!videoRef.current || !canvasRef.current) return;
 
-        if (ctx) {
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const photoDataUri = canvas.toDataURL('image/jpeg');
+    setIsRecognizing(true);
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const context = canvas.getContext('2d');
 
-            setIsRecognizing(true);
-            const result = await handleRecognizeFace({ photoDataUri });
-            setIsRecognizing(false);
-            
-            if (result.error) {
-                 toast({
-                    variant: "destructive",
-                    title: "Face Recognition Error",
-                    description: result.error,
-                });
-            } else {
-                handleScanResult(result.studentId);
-            }
-        }
+    if (context) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const photoDataUri = canvas.toDataURL('image/jpeg');
+
+      const result = await handleRecognizeFace({ photoDataUri });
+      
+      if (result.error) {
+        toast({
+          variant: "destructive",
+          title: "Face Recognition Error",
+          description: result.error,
+        });
+        setIsRecognizing(false);
+      } else {
+        handleScanResult(result.studentId);
+      }
+    } else {
+        setIsRecognizing(false);
     }
   }
 
   useEffect(() => {
-    let animationFrameId: number;
-
-    const tick = () => {
-      if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext("2d");
-
-        if (ctx) {
-          canvas.height = video.videoHeight;
-          canvas.width = video.videoWidth;
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const code = jsQR(imageData.data, imageData.width, imageData.height, {
-            inversionAttempts: "dontInvert",
-          });
-
-          if (code) {
-            handleQrScan(code.data);
-          }
-        }
-      }
-      animationFrameId = requestAnimationFrame(tick);
-    };
-
     const getCameraPermission = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
@@ -148,15 +121,11 @@ export default function AttendanceTracker() {
     getCameraPermission();
     
     return () => {
-        if (animationFrameId) {
-            cancelAnimationFrame(animationFrameId);
-        }
         if (videoRef.current && videoRef.current.srcObject) {
             const stream = videoRef.current.srcObject as MediaStream;
             stream.getTracks().forEach(track => track.stop());
         }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast]);
 
   const handleManualEntry = () => {
