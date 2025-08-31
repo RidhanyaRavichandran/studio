@@ -1,10 +1,9 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { UserX, Loader2, CameraOff, QrCode, FileSpreadsheet, User } from "lucide-react";
+import { useState } from "react";
+import { UserX, Loader2, FileSpreadsheet, User } from "lucide-react";
 import { format } from "date-fns";
-import jsQR from "jsqr";
 import { STUDENTS } from "@/lib/mock-data";
 import type { Student, ScannedStudent } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ import AttendanceTable from "./attendance-table";
 import StudentSummaryDialog from "./student-summary-dialog";
 import { handleMarkAbsentees } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "./ui/input";
 import * as XLSX from "xlsx";
 
@@ -23,15 +21,10 @@ export default function AttendanceTracker() {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isMarkingAbsent, setIsMarkingAbsent] = useState(false);
-  const [isScanning, setIsScanning] = useState(false);
   const [manualStudentId, setManualStudentId] = useState("");
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const requestRef = useRef<number>();
   const { toast } = useToast();
 
-  const handleScanResult = (studentId: string | undefined) => {
+  const handleMarkPresent = (studentId: string | undefined) => {
     if (!studentId) {
       toast({
         variant: "destructive",
@@ -49,84 +42,25 @@ export default function AttendanceTracker() {
           ...prev,
         ]);
         toast({
-          title: "Student Scanned",
+          title: "Student Marked Present",
           description: `${student.name} has been marked as present.`,
         });
       } else {
         toast({
             variant: "default",
-            title: "Already Scanned",
-            description: `${student.name} has already been scanned.`,
+            title: "Already Present",
+            description: `${student.name} has already been marked present.`,
         });
       }
     } else {
       toast({
         variant: "destructive",
-        title: "Invalid QR Code",
-        description: "This QR code does not correspond to a valid student.",
+        title: "Invalid Student ID",
+        description: "This ID does not correspond to a valid student.",
       });
     }
   };
   
-  const tick = () => {
-    if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        const context = canvas.getContext('2d');
-
-        if(context){
-            canvas.height = video.videoHeight;
-            canvas.width = video.videoWidth;
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imageData.data, imageData.width, imageData.height, {
-                inversionAttempts: "dontInvert",
-            });
-            if (code) {
-                handleScanResult(code.data);
-                // To avoid multiple scans of the same code, we can add a small delay
-                // or stop scanning after a successful scan. For this app, we'll let the
-                // existing logic prevent re-adding the same student.
-            }
-        }
-    }
-    requestRef.current = requestAnimationFrame(tick);
-  };
-  
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-        requestRef.current = requestAnimationFrame(tick);
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this app.',
-        });
-      }
-    };
-
-    getCameraPermission();
-    
-    return () => {
-        if(requestRef.current){
-            cancelAnimationFrame(requestRef.current);
-        }
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
-    }
-  }, [toast]);
-
   const handleManualEntry = () => {
     if (!manualStudentId.trim()) {
         toast({
@@ -136,7 +70,7 @@ export default function AttendanceTracker() {
         });
         return;
     }
-    handleScanResult(manualStudentId.trim().toUpperCase());
+    handleMarkPresent(manualStudentId.trim().toUpperCase());
     setManualStudentId("");
   };
 
@@ -232,41 +166,9 @@ export default function AttendanceTracker() {
                 </Button>
             </div>
           </CardHeader>
-          <CardContent className="grid gap-8 md:grid-cols-2">
+          <CardContent className="grid gap-8">
             <div className="flex flex-col gap-4">
-               <div className="w-full aspect-video bg-muted rounded-md flex items-center justify-center relative overflow-hidden">
-                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                <canvas ref={canvasRef} className="hidden" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-transparent pointer-events-none">
-                    <div className="w-64 h-64 border-4 border-primary/50 rounded-lg border-dashed" />
-                    <div className="mt-4 text-center p-2 rounded-md bg-background/80">
-                        <p className="font-semibold text-primary flex items-center gap-2"><QrCode /> Point camera at a student's QR code</p>
-                    </div>
-                </div>
-
-                {hasCameraPermission === false && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80">
-                    <CameraOff className="h-12 w-12 text-muted-foreground" />
-                    <p className="text-muted-foreground mt-2">Camera not available</p>
-                  </div>
-                )}
-                 {hasCameraPermission === null && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80">
-                    <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
-                    <p className="text-muted-foreground mt-2">Accessing camera...</p>
-                  </div>
-                )}
-              </div>
-
-              {hasCameraPermission === false && (
-                <Alert variant="destructive">
-                  <AlertTitle>Camera Access Required</AlertTitle>
-                  <AlertDescription>
-                    Please allow camera access in your browser settings to use this feature.
-                  </AlertDescription>
-                </Alert>
-              )}
-               <div className="flex w-full items-center space-x-2">
+              <div className="flex w-full items-center space-x-2">
                 <Input
                     type="text"
                     placeholder="Enter Student ID manually (e.g., S001)"
@@ -278,11 +180,11 @@ export default function AttendanceTracker() {
                     <User className="mr-2"/>
                     Mark Present
                 </Button>
-                </div>
+              </div>
             </div>
             <div className="w-full">
               <h3 className="mb-4 text-lg font-medium">
-                Scanned Students ({scannedStudents.length}/{STUDENTS.length})
+                Present Students ({scannedStudents.length}/{STUDENTS.length})
               </h3>
               <AttendanceTable
                 scannedStudents={scannedStudents}

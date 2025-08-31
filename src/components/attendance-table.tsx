@@ -1,3 +1,4 @@
+
 import { format } from "date-fns";
 import type { Student, ScannedStudent } from "@/lib/types";
 import {
@@ -27,7 +28,7 @@ export default function AttendanceTable({
           <TableRow>
             <TableHead className="w-[100px]">Status</TableHead>
             <TableHead>Student</TableHead>
-            <TableHead className="text-right">Scan Time</TableHead>
+            <TableHead className="text-right">Marked At</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -35,7 +36,7 @@ export default function AttendanceTable({
             <TableRow>
               <TableCell colSpan={3} className="h-full text-center">
                  <div className="flex h-full items-center justify-center">
-                    <p className="text-muted-foreground">No students scanned yet. Start scanning to see them here.</p>
+                    <p className="text-muted-foreground">No students marked present yet.</p>
                 </div>
               </TableCell>
             </TableRow>
