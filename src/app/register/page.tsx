@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 import { BookMarked, Loader2 } from 'lucide-react';
-import Link from 'next/link';
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -64,9 +63,9 @@ export default function RegisterPage() {
                     </form>
                      <div className="mt-4 text-center text-sm">
                         Already have an account?{' '}
-                        <Link href="/login" className="underline">
+                        <Button variant="link" className="p-0 h-auto" onClick={() => router.push('/login')}>
                             Login
-                        </Link>
+                        </Button>
                     </div>
                 </CardContent>
             </Card>
