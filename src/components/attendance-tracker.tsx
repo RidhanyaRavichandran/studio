@@ -115,8 +115,15 @@ export default function AttendanceTracker() {
     const today = new Date().toISOString().split('T')[0];
     const result = await handleMarkAbsentees({ absentStudents, date: today });
     
-    if (!result.error) {
+    if (result.error) {
+        // This will now only be triggered for unexpected server/network errors
         toast({
+            variant: "destructive",
+            title: "An Error Occurred",
+            description: "Could not process absentee notifications. Please try again."
+        });
+    } else {
+         toast({
             title: "Success",
             description: result.message,
         });
