@@ -17,6 +17,7 @@ const AbsentStudentSchema = z.object({
     name: z.string(),
     email: z.string(),
     avatarUrl: z.string(),
+    phone: z.string(),
 });
 
 const MarkAbsentStudentsInputSchema = z.object({
