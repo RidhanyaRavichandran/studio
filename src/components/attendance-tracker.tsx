@@ -115,13 +115,7 @@ export default function AttendanceTracker() {
     const today = new Date().toISOString().split('T')[0];
     const result = await handleMarkAbsentees({ absentStudents, date: today });
     
-    if (result.error) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: result.error,
-        });
-    } else {
+    if (!result.error) {
         toast({
             title: "Success",
             description: result.message,
