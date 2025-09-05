@@ -95,6 +95,6 @@ export async function handleSendTestEmail(data: { email: string }) {
   } catch (e) {
     console.error("Caught error in handleSendTestEmail action:", e);
     const message = e instanceof Error ? e.message : 'An unknown error occurred.';
-    return { error: `Failed to send test email: ${message}` };
+    return { error: `Failed to send email: ${message}` };
   }
 }

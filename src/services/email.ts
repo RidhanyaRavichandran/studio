@@ -30,8 +30,7 @@ export async function sendEmail({ to, subject, body }: Email) {
   if (!resend || !process.env.RESEND_API_KEY) {
     const errorMessage = "Email service is not configured. The RESEND_API_KEY is missing from your environment variables. Please add it to your .env file.";
     console.error(errorMessage);
-    // In a development environment, you might just log the email to the console.
-    console.log(`
+     console.log(`
       --------------------
       📧 MOCK EMAIL (NOT SENT) 📧
       To: ${to}
@@ -40,7 +39,6 @@ export async function sendEmail({ to, subject, body }: Email) {
       ${body}
       --------------------
     `);
-    // Forcing a clear error when not configured is better than silent failure.
     throw new Error(errorMessage);
   }
   
@@ -53,7 +51,6 @@ export async function sendEmail({ to, subject, body }: Email) {
     });
 
     if (error) {
-      // This is the critical part. We need to throw an error with the specific message from Resend.
       console.error("Failed to send email:", error);
       throw new Error(`[${error.name}] ${error.message}`);
     }
@@ -62,7 +59,6 @@ export async function sendEmail({ to, subject, body }: Email) {
     return data;
   } catch (error) {
     console.error("An unexpected error occurred while sending email:", error);
-    // This will catch the error thrown above or any other network/unexpected errors.
     const message = error instanceof Error ? error.message : "An unknown error occurred in the email service.";
     throw new Error(message);
   }
