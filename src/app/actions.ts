@@ -5,7 +5,7 @@ import { generateStudentSummary, GenerateStudentSummaryInput } from '@/ai/flows/
 import { markAbsentStudents, MarkAbsentStudentsInput } from '@/ai/flows/mark-absent-students';
 import { generateAttendanceReport, GenerateAttendanceReportInput } from '@/ai/flows/generate-attendance-report';
 import { z } from 'zod';
-import type { Student } from '@/lib/types';
+import { sendEmail } from '@/services/email';
 
 const generateSummarySchema = z.object({
   studentName: z.string(),
@@ -74,4 +74,26 @@ export async function handleGenerateAttendanceReport(data: GenerateAttendanceRep
         console.error(e);
         return { error: 'Failed to generate attendance report.' };
     }
+}
+
+const sendTestEmailSchema = z.object({
+  email: z.string().email(),
+});
+
+export async function handleSendTestEmail(data: { email: string }) {
+  const validatedData = sendTestEmailSchema.safeParse(data);
+  if (!validatedData.success) {
+    return { error: 'Invalid email address.' };
+  }
+  try {
+    await sendEmail({
+      to: validatedData.data.email,
+      subject: 'AttendEase - Test Email',
+      body: '<h1>Success!</h1><p>Your email configuration is working correctly.</p>',
+    });
+    return { success: true };
+  } catch (e) {
+    console.error(e);
+    return { error: 'Failed to send test email. Please check your credentials.' };
+  }
 }
