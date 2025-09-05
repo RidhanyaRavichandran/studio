@@ -35,12 +35,12 @@ export default function RegisterPage() {
             <Card className="w-full max-w-sm card-interactive">
                 <CardHeader className="text-center">
                      <div className="flex justify-center items-center gap-2 mb-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-r from-primary to-accent text-primary-foreground">
                             <BookMarked className="h-6 w-6" />
                         </div>
-                        <span className="text-2xl font-bold">AttendEase</span>
+                        <span className="text-2xl font-bold text-gradient">AttendEase</span>
                     </div>
-                    <CardTitle className="text-2xl">Create an Account</CardTitle>
+                    <CardTitle>Create an Account</CardTitle>
                     <CardDescription>Enter your details to get started.</CardDescription>
                 </CardHeader>
                 <CardContent>

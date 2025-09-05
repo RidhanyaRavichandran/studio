@@ -83,7 +83,7 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-gradient-to-br from-background to-secondary text-foreground;
   }
 }
 
@@ -106,8 +106,9 @@ body {
   .button-interactive {
     @apply transition-transform duration-200 ease-in-out hover:scale-105;
   }
-  .button-interactive.bg-primary {
-    animation: pulse-primary 2.5s infinite;
+  
+  .button-gradient {
+      @apply bg-gradient-to-r from-primary to-accent text-primary-foreground hover:from-primary/90 hover:to-accent/90;
   }
 
   .table-row-interactive {
@@ -115,5 +116,9 @@ body {
   }
   .table-row-interactive:hover {
      @apply bg-primary/5 scale-[1.01] shadow-md;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
   }
 }

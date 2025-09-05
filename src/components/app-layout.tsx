@@ -47,10 +47,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-r from-primary to-accent text-primary-foreground">
               <BookMarked className="h-5 w-5" />
             </div>
-            <span className="text-lg font-semibold">AttendEase</span>
+            <span className="text-lg font-semibold text-gradient">AttendEase</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
