@@ -94,6 +94,7 @@ export async function handleSendTestEmail(data: { email: string }) {
     return { success: true };
   } catch (e) {
     console.error(e);
-    return { error: 'Failed to send test email. Please check your credentials.' };
+    const message = e instanceof Error ? e.message : 'An unknown error occurred.';
+    return { error: `Failed to send test email: ${message}` };
   }
 }
