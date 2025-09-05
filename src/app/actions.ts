@@ -92,9 +92,9 @@ export async function handleSendTestEmail(data: { email: string }) {
       body: '<h1>Success!</h1><p>Your email configuration is working correctly.</p>',
     });
     return { success: true };
-  } catch (e) {
+  } catch (e: unknown) {
     console.error("Caught error in handleSendTestEmail action:", e);
-    const message = e instanceof Error ? e.message : 'An unknown error occurred.';
+    const message = e instanceof Error ? e.message : String(e);
     return { error: `Failed to send email: ${message}` };
   }
 }

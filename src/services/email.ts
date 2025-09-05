@@ -32,6 +32,7 @@ export async function sendEmail({ to, subject, body }: Email) {
   if (!resend || !process.env.RESEND_API_KEY) {
     const errorMessage = "Email service is not configured. The RESEND_API_KEY is missing from your environment variables. Please add it to your .env file.";
     console.error(errorMessage);
+    // In a real app, you might not want to show a mock email, but for debugging this is useful.
      console.log(`
       --------------------
       📧 MOCK EMAIL (NOT SENT) 📧
@@ -61,10 +62,10 @@ export async function sendEmail({ to, subject, body }: Email) {
 
     console.log(`Email sent successfully to ${to}`, data);
     return data;
-  } catch (error) {
-     console.error("An unexpected error occurred while sending email:", error);
+  } catch (e: unknown) {
+     console.error("An unexpected error occurred while sending email:", e);
      // Ensure a clear message is thrown if an error occurs.
-    const message = error instanceof Error ? error.message : "An unknown error occurred in the email service.";
+    const message = e instanceof Error ? e.message : "An unknown error occurred in the email service.";
     throw new Error(message);
   }
 }
