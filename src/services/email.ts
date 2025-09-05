@@ -53,15 +53,13 @@ export async function sendEmail({ to, subject, body }: Email) {
 
     if (error) {
       console.error("Failed to send email:", error);
-      throw new Error(`Failed to send email: ${error.message}`);
+      throw new Error(`Failed to send email: ${error.message || 'An unknown error occurred with the email service.'}`);
     }
 
     console.log(`Email sent successfully to ${to}`, data);
   } catch (error) {
     console.error("An unexpected error occurred while sending email:", error);
-    // Depending on the desired behavior, you might want to throw the error
-    // to let the calling function know that the email failed to send.
-    const message = error instanceof Error ? error.message : 'An unknown error occurred.';
+    const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Failed to send email. ${message}`);
   }
 }
