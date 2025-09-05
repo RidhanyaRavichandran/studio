@@ -20,9 +20,8 @@ export type Email = z.infer<typeof EmailSchema>;
 // when the environment variable might not be available.
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
-// On the free tier, Resend requires emails to be sent from this address
-// until a domain is verified.
-const SENDER_EMAIL = "onboarding@resend.dev"; 
+// On the free tier, Resend requires emails to be sent from a verified domain.
+const SENDER_EMAIL = "gradtwin.janavi@gmail.com"; 
 
 /**
  * Sends an email using the configured email service provider.
@@ -37,6 +36,7 @@ export async function sendEmail({ to, subject, body }: Email) {
       --------------------
       📧 MOCK EMAIL (NOT SENT) 📧
       To: ${to}
+      From: ${SENDER_EMAIL}
       Subject: ${subject}
       Body:
       ${body}
