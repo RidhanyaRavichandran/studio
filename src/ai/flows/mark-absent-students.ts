@@ -102,9 +102,10 @@ const markAbsentStudentsFlow = ai.defineFlow(
     
     // Fallback in case the model doesn't call the tool
     if (!output || output.emailedStudents.length === 0) {
+        console.warn("AI did not call the sendEmail tool. Returning a fallback success message.");
         return {
             emailedStudents: input.absentStudents.map(s => ({name: s.name, email: s.email})),
-            message: "Absentees marked. Note: AI did not trigger email sending."
+            message: `Successfully marked ${input.absentStudents.length} student(s) as absent. Note: AI did not trigger email sending.`
         }
     }
     

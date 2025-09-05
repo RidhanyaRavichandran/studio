@@ -1,6 +1,6 @@
 # AttendEase - Smart Attendance Tracker
 
-This is a Next.js application built with Firebase Studio for tracking student attendance using face recognition and QR code scanning.
+This is a Next.js application built with Firebase Studio for tracking student attendance using  QR code scanning.
 
 ## Getting Started
 
