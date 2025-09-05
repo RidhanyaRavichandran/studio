@@ -88,10 +88,21 @@ export default {
             height: '0',
           },
         },
+        'aurora': {
+          '0%': { transform: 'rotate(0deg) scale(2)' },
+          '50%': { transform: 'rotate(180deg) scale(2.5)' },
+          '100%': { transform: 'rotate(360deg) scale(2)' },
+        },
+        'pulse-primary': {
+          '0%, 100%': { boxShadow: '0 0 0 0 hsl(var(--primary) / 0.7)' },
+          '50%': { boxShadow: '0 0 0 0.5rem hsl(var(--primary) / 0)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'aurora': 'aurora 8s infinite linear',
+        'pulse-primary': 'pulse-primary 2.5s infinite',
       },
     },
   },

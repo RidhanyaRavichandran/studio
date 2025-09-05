@@ -8,14 +8,14 @@ body {
 
 @layer base {
   :root {
-    --background: 210 10% 98%;
+    --background: 220 20% 98%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 145 60% 35%;
-    --primary-foreground: 145 60% 95%;
+    --primary: 145 70% 30%;
+    --primary-foreground: 145 70% 98%;
     --secondary: 145 10% 96%;
     --secondary-foreground: 145 40% 9.8%;
     --muted: 145 10% 96%;
@@ -26,7 +26,7 @@ body {
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 145 60% 35%;
+    --ring: 145 70% 30%;
     --chart-1: 145 70% 40%;
     --chart-2: 150 60% 50%;
     --chart-3: 155 50% 60%;
@@ -35,46 +35,46 @@ body {
     --radius: 0.5rem;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222.2 84% 4.9%;
-    --sidebar-primary: 145 60% 35%;
-    --sidebar-primary-foreground: 145 60% 95%;
+    --sidebar-primary: 145 70% 30%;
+    --sidebar-primary-foreground: 145 70% 98%;
     --sidebar-accent: 145 10% 96%;
     --sidebar-accent-foreground: 145 40% 9.8%;
     --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-ring: 145 60% 35%;
+    --sidebar-ring: 145 70% 30%;
   }
   .dark {
-    --background: 225 10% 10%;
+    --background: 225 15% 15%;
     --foreground: 210 40% 98%;
-    --card: 225 10% 12%;
+    --card: 225 15% 17%;
     --card-foreground: 210 40% 98%;
-    --popover: 225 10% 10%;
+    --popover: 225 15% 15%;
     --popover-foreground: 210 40% 98%;
-    --primary: 145 70% 50%;
+    --primary: 145 70% 45%;
     --primary-foreground: 145 70% 98%;
-    --secondary: 217.2 32.6% 17.5%;
+    --secondary: 217.2 32.6% 25.5%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
+    --muted: 217.2 32.6% 25.5%;
     --muted-foreground: 215 20.2% 65.1%;
-    --accent: 140 80% 60%;
-    --accent-foreground: 140 80% 10%;
+    --accent: 140 80% 55%;
+    --accent-foreground: 140 80% 8%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 145 70% 50%;
+    --border: 217.2 32.6% 25.5%;
+    --input: 217.2 32.6% 25.5%;
+    --ring: 145 70% 45%;
     --chart-1: 145 70% 50%;
     --chart-2: 150 60% 60%;
     --chart-3: 155 50% 70%;
     --chart-4: 140 80% 40%;
     --chart-5: 160 50% 65%;
-    --sidebar-background: 225 10% 12%;
+    --sidebar-background: 225 15% 17%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 145 70% 50%;
+    --sidebar-primary: 145 70% 45%;
     --sidebar-primary-foreground: 145 70% 98%;
-    --sidebar-accent: 217.2 32.6% 17.5%;
+    --sidebar-accent: 217.2 32.6% 25.5%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 145 70% 50%;
+    --sidebar-border: 217.2 32.6% 25.5%;
+    --sidebar-ring: 145 70% 45%;
   }
 }
 
@@ -89,15 +89,31 @@ body {
 
 @layer components {
   .card-interactive {
-    @apply transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1;
+    @apply relative overflow-hidden transition-all duration-300 ease-in-out;
   }
-   .button-interactive {
+  .card-interactive:hover {
+     @apply transform -translate-y-1 shadow-lg shadow-primary/10;
+  }
+  .card-interactive::before {
+    content: '';
+    @apply absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-r from-transparent to-primary/5 opacity-0 transform-gpu -rotate-45 transition-all duration-500 ease-in-out;
+  }
+  .card-interactive:hover::before {
+    @apply w-[200%] h-[200%] opacity-100;
+    animation: aurora 3s linear infinite;
+  }
+
+  .button-interactive {
     @apply transition-transform duration-200 ease-in-out hover:scale-105;
   }
+  .button-interactive.bg-primary {
+    animation: pulse-primary 2.5s infinite;
+  }
+
   .table-row-interactive {
     @apply transition-all duration-200 ease-in-out;
   }
   .table-row-interactive:hover {
-     @apply bg-primary/5;
+     @apply bg-primary/5 scale-[1.01] shadow-md;
   }
 }
