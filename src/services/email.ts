@@ -20,7 +20,9 @@ export type Email = z.infer<typeof EmailSchema>;
 // when the environment variable might not be available.
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
-const SENDER_EMAIL = "onboarding@resend.dev"; // Resend's default sending email for free tier
+// On the free tier, Resend requires emails to be sent from this address
+// until a domain is verified.
+const SENDER_EMAIL = "onboarding@resend.dev"; 
 
 /**
  * Sends an email using the configured email service provider.
@@ -39,6 +41,7 @@ export async function sendEmail({ to, subject, body }: Email) {
       ${body}
       --------------------
     `);
+    // Throwing an error here so the UI can catch it.
     throw new Error(errorMessage);
   }
   
@@ -52,13 +55,15 @@ export async function sendEmail({ to, subject, body }: Email) {
 
     if (error) {
       console.error("Failed to send email:", error);
+      // Throw a new error with the specific message from the email provider.
       throw new Error(`[${error.name}] ${error.message}`);
     }
 
     console.log(`Email sent successfully to ${to}`, data);
     return data;
   } catch (error) {
-    console.error("An unexpected error occurred while sending email:", error);
+     console.error("An unexpected error occurred while sending email:", error);
+     // Ensure a clear message is thrown if an error occurs.
     const message = error instanceof Error ? error.message : "An unknown error occurred in the email service.";
     throw new Error(message);
   }
