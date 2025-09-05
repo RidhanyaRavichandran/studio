@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { UserX, Loader2, FileSpreadsheet, User } from "lucide-react";
+import { UserX, Loader2, FileSpreadsheet, User, Send } from "lucide-react";
 import { format } from "date-fns";
 import { STUDENTS_DATA } from "@/lib/mock-data";
 import type { Student, ScannedStudent, Batch } from "@/lib/types";
@@ -28,7 +28,7 @@ export default function AttendanceTracker() {
   const [scannedStudents, setScannedStudents] = useState<ScannedStudent[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isMarkingAbsent, setIsMarkingAbsent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [manualStudentId, setManualStudentId] = useState("");
   const { toast } = useToast();
   const [selectedBatchId, setSelectedBatchId] = useState<string>(STUDENTS_DATA[0]?.id || "");
@@ -97,18 +97,18 @@ export default function AttendanceTracker() {
     setIsDialogOpen(true);
   };
   
-  const handleMarkAbsent = async () => {
+  const handleSubmitAttendance = async () => {
     if (!selectedBatch) return;
-    setIsMarkingAbsent(true);
+    setIsSubmitting(true);
     const presentIds = new Set(scannedStudents.map(s => s.id));
     const absentStudents = studentsInBatch.filter(student => !presentIds.has(student.id));
 
     if (absentStudents.length === 0) {
         toast({
             title: "All students are present!",
-            description: "No students to mark as absent."
+            description: "No absentee notifications will be sent."
         });
-        setIsMarkingAbsent(false);
+        setIsSubmitting(false);
         return;
     }
 
@@ -116,19 +116,18 @@ export default function AttendanceTracker() {
     const result = await handleMarkAbsentees({ absentStudents, date: today });
     
     if (result.error) {
-        // This will now only be triggered for unexpected server/network errors
-        toast({
+         toast({
             variant: "destructive",
             title: "An Error Occurred",
             description: "Could not process absentee notifications. Please try again."
         });
     } else {
          toast({
-            title: "Success",
+            title: "Attendance Submitted",
             description: result.message,
         });
     }
-    setIsMarkingAbsent(false);
+    setIsSubmitting(false);
   }
 
   const handleExportToExcel = () => {
@@ -177,10 +176,6 @@ export default function AttendanceTracker() {
               <CardDescription>{format(new Date(), "EEEE, MMMM do, yyyy")}</CardDescription>
             </div>
              <div className="flex items-center gap-2">
-                <Button variant="outline" onClick={handleMarkAbsent} disabled={isMarkingAbsent || !selectedBatchId}>
-                    {isMarkingAbsent ? <Loader2 className="animate-spin" /> : <UserX />}
-                    Mark Absentees
-                </Button>
                  <Button variant="outline" onClick={handleExportToExcel} disabled={!selectedBatchId}>
                     <FileSpreadsheet />
                     Export to Excel
@@ -233,6 +228,12 @@ export default function AttendanceTracker() {
                         scannedStudents={scannedStudents}
                         onRowClick={handleRowClick}
                     />
+                    <div className="mt-6 flex justify-end">
+                        <Button onClick={handleSubmitAttendance} disabled={isSubmitting || !selectedBatchId}>
+                            {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
+                            Submit Attendance
+                        </Button>
+                    </div>
                     </div>
             ) : (
                 <div className="flex items-center justify-center h-40 rounded-lg border border-dashed text-muted-foreground">
