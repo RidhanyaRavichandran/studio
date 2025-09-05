@@ -27,8 +27,8 @@ const SENDER_EMAIL = "onboarding@resend.dev"; // Resend's default sending email 
  * @param {Email} email The email object containing to, subject, and body.
  */
 export async function sendEmail({ to, subject, body }: Email) {
-  if (!resend) {
-    const errorMessage = "Email service is not configured. RESEND_API_KEY is missing from your environment variables.";
+  if (!resend || !process.env.RESEND_API_KEY) {
+    const errorMessage = "Email service is not configured. The RESEND_API_KEY is missing from your environment variables. Please add it to your .env file.";
     console.error(errorMessage);
     // In a development environment, you might just log the email to the console.
     console.log(`
@@ -44,7 +44,7 @@ export async function sendEmail({ to, subject, body }: Email) {
   }
   
   try {
-    const { error } = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: SENDER_EMAIL,
       to: to,
       subject: subject,
@@ -56,7 +56,7 @@ export async function sendEmail({ to, subject, body }: Email) {
       throw new Error(`Failed to send email: ${error.message}`);
     }
 
-    console.log(`Email sent successfully to ${to}`);
+    console.log(`Email sent successfully to ${to}`, data);
   } catch (error) {
     console.error("An unexpected error occurred while sending email:", error);
     // Depending on the desired behavior, you might want to throw the error
