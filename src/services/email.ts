@@ -28,32 +28,40 @@ const SENDER_EMAIL = "onboarding@resend.dev"; // Resend's default sending email 
  */
 export async function sendEmail({ to, subject, body }: Email) {
   if (!resend) {
-    console.warn("Email service is not configured. RESEND_API_KEY is missing.");
+    const errorMessage = "Email service is not configured. RESEND_API_KEY is missing from your environment variables.";
+    console.error(errorMessage);
     // In a development environment, you might just log the email to the console.
     console.log(`
       --------------------
-      📧 MOCK EMAIL 📧
+      📧 MOCK EMAIL (NOT SENT) 📧
       To: ${to}
       Subject: ${subject}
       Body:
       ${body}
       --------------------
     `);
-    return;
+    throw new Error(errorMessage);
   }
   
   try {
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: SENDER_EMAIL,
       to: to,
       subject: subject,
       html: body,
     });
+
+    if (error) {
+      console.error("Failed to send email:", error);
+      throw new Error(`Failed to send email: ${error.message}`);
+    }
+
     console.log(`Email sent successfully to ${to}`);
   } catch (error) {
-    console.error("Failed to send email:", error);
+    console.error("An unexpected error occurred while sending email:", error);
     // Depending on the desired behavior, you might want to throw the error
     // to let the calling function know that the email failed to send.
-    throw new Error('Failed to send email.');
+    const message = error instanceof Error ? error.message : 'An unknown error occurred.';
+    throw new Error(`Failed to send email. ${message}`);
   }
 }
