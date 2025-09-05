@@ -2,16 +2,15 @@
 'use server';
 
 /**
- * @fileOverview Marks students absent and sends email notifications.
+ * @fileOverview Marks students absent.
  *
- * - markAbsentStudents - A function that handles the process of marking students absent and sending emails.
+ * - markAbsentStudents - A function that handles the process of marking students absent.
  * - MarkAbsentStudentsInput - The input type for the markAbsentStudents function.
  * - MarkAbsentStudentsOutput - The return type for the markAbsentStudents function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { sendEmail as sendEmailService } from '@/services/email';
 
 const AbsentStudentSchema = z.object({
     id: z.string(),
@@ -27,14 +26,14 @@ const MarkAbsentStudentsInputSchema = z.object({
 });
 export type MarkAbsentStudentsInput = z.infer<typeof MarkAbsentStudentsInputSchema>;
 
-const EmailedStudentSchema = z.object({
+const MarkedStudentSchema = z.object({
     name: z.string(),
-    email: z.string(),
+    id: z.string(),
 });
 
 const MarkAbsentStudentsOutputSchema = z.object({
-  emailedStudents: z.array(EmailedStudentSchema).describe('A list of students who have been emailed.'),
-  message: z.string().describe('A confirmation message indicating the students have been marked absent and notifications have been sent.'),
+  markedStudents: z.array(MarkedStudentSchema).describe('A list of students who have been marked absent.'),
+  message: z.string().describe('A confirmation message indicating the students have been marked absent.'),
 });
 export type MarkAbsentStudentsOutput = z.infer<typeof MarkAbsentStudentsOutputSchema>;
 
@@ -43,26 +42,8 @@ export async function markAbsentStudents(input: MarkAbsentStudentsInput): Promis
 }
 
 
-const sendEmailTool = ai.defineTool(
-    {
-        name: 'sendEmail',
-        description: 'Sends an email to a student.',
-        inputSchema: z.object({
-            to: z.string().describe("The recipient's email address."),
-            subject: z.string().describe("The subject of the email."),
-            body: z.string().describe("The HTML content of the email."),
-        }),
-        outputSchema: z.void(),
-    },
-    async ({ to, subject, body }) => {
-        await sendEmailService({ to, subject, body });
-    }
-);
-
-
 const markAbsentStudentsPrompt = ai.definePrompt({
   name: 'markAbsentStudentsPrompt',
-  tools: [sendEmailTool],
   input: {
     schema: MarkAbsentStudentsInputSchema,
   },
@@ -71,17 +52,14 @@ const markAbsentStudentsPrompt = ai.definePrompt({
   },
   prompt: `You are an AI assistant for a school's administrative system.
 
-Your task is to send email notifications to absent students. For each student in the provided list, you must:
-1. Compose a friendly but official email informing them of their absence for the class on {{date}}.
-2. The subject of the email must be "Absence Notification for {{date}}".
-3. The body should address the student by their first name.
-4. Use the sendEmail tool to send the notification.
-5. After sending all emails, respond with a confirmation message and a list of the students who were emailed.
+Your task is to process a list of absent students for a given date.
 
-Here is the list of absent students:
+Here is the list of absent students for {{date}}:
 {{#each absentStudents}}
-- Name: {{this.name}}, Email: {{this.email}}
+- Name: {{this.name}}, ID: {{this.id}}
 {{/each}}
+
+Acknowledge that these students have been marked as absent and return a confirmation message.
 `,
 });
 
@@ -94,21 +72,18 @@ const markAbsentStudentsFlow = ai.defineFlow(
   async input => {
     if (input.absentStudents.length === 0) {
         return {
-            emailedStudents: [],
-            message: "No students were absent, so no notifications were sent."
-        }
-    }
-    const {output} = await markAbsentStudentsPrompt(input);
-    
-    // Fallback in case the model doesn't call the tool
-    if (!output || output.emailedStudents.length === 0) {
-        console.warn("AI did not call the sendEmail tool. Returning a fallback success message.");
-        return {
-            emailedStudents: input.absentStudents.map(s => ({name: s.name, email: s.email})),
-            message: `Successfully marked ${input.absentStudents.length} student(s) as absent. Note: AI did not trigger email sending.`
+            markedStudents: [],
+            message: "No students were absent."
         }
     }
     
-    return output;
+    // In a real application, this is where you would update your database.
+    // For now, we just confirm the list.
+    const markedStudents = input.absentStudents.map(s => ({name: s.name, id: s.id}));
+
+    return {
+        markedStudents,
+        message: `Successfully marked ${markedStudents.length} student(s) as absent for ${input.date}.`
+    };
   }
 );

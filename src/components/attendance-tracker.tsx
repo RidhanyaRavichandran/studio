@@ -106,7 +106,7 @@ export default function AttendanceTracker() {
     if (absentStudents.length === 0) {
         toast({
             title: "All students are present!",
-            description: "No absentee notifications will be sent."
+            description: "No absentees to mark."
         });
         setIsSubmitting(false);
         return;
