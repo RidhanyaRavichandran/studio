@@ -272,7 +272,7 @@ export default function RosterManagement() {
   return (
     <>
       <div className="grid grid-cols-1 gap-6">
-        <Card>
+        <Card className="card-interactive">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Roster Management</CardTitle>
@@ -283,7 +283,7 @@ export default function RosterManagement() {
             <div className="flex gap-2">
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button>
+                  <Button className="button-interactive">
                     <PlusCircle /> Add Batch
                   </Button>
                 </DialogTrigger>
@@ -307,14 +307,14 @@ export default function RosterManagement() {
                   </div>
                   <DialogFooter>
                     <DialogClose asChild>
-                      <Button onClick={handleAddBatch}>Add Batch</Button>
+                      <Button onClick={handleAddBatch} className="button-interactive">Add Batch</Button>
                     </DialogClose>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button variant="outline" disabled={batches.length === 0}>
+                  <Button variant="outline" disabled={batches.length === 0} className="button-interactive">
                     <UserPlus /> Add Student
                   </Button>
                 </DialogTrigger>
@@ -410,7 +410,7 @@ export default function RosterManagement() {
                   </div>
                   <DialogFooter>
                     <DialogClose asChild>
-                      <Button onClick={handleAddStudent}>Add Student</Button>
+                      <Button onClick={handleAddStudent} className="button-interactive">Add Student</Button>
                     </DialogClose>
                   </DialogFooter>
                 </DialogContent>
@@ -456,7 +456,7 @@ export default function RosterManagement() {
                           <TableBody>
                             {batch.students.length > 0 ? (
                               batch.students.map((student) => (
-                                <TableRow key={student.id}>
+                                <TableRow key={student.id} className="table-row-interactive">
                                   <TableCell className="font-medium">
                                     {student.id}
                                   </TableCell>
@@ -613,7 +613,7 @@ export default function RosterManagement() {
             <DialogClose asChild>
                 <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
             </DialogClose>
-            <Button onClick={handleUpdateStudent}>Save Changes</Button>
+            <Button onClick={handleUpdateStudent} className="button-interactive">Save Changes</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -641,7 +641,7 @@ export default function RosterManagement() {
                 )}
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setIsEditBatchDialogOpen(false)}>Cancel</Button>
-                    <Button onClick={handleUpdateBatch}>Save Changes</Button>
+                    <Button onClick={handleUpdateBatch} className="button-interactive">Save Changes</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

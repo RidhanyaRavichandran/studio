@@ -45,7 +45,7 @@ export default function AttendanceTable({
               <TableRow
                 key={student.id}
                 onClick={() => onRowClick(student)}
-                className="cursor-pointer"
+                className="cursor-pointer table-row-interactive"
               >
                 <TableCell>
                   <div className="flex items-center gap-2">

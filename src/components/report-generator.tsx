@@ -120,7 +120,7 @@ export default function ReportGenerator() {
   };
 
   return (
-    <Card>
+    <Card className="card-interactive">
       <CardHeader>
         <CardTitle>Attendance Report Generator</CardTitle>
         <CardDescription>
@@ -186,7 +186,7 @@ export default function ReportGenerator() {
             </div>
         </div>
 
-        <Button onClick={generateReport} disabled={isLoading} className="w-full md:w-auto">
+        <Button onClick={generateReport} disabled={isLoading} className="w-full md:w-auto button-interactive">
           {isLoading ? (
             <Loader2 className="animate-spin" />
           ) : (

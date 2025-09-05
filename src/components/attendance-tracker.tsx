@@ -169,14 +169,14 @@ export default function AttendanceTracker() {
   return (
     <>
       <div className="grid grid-cols-1 gap-6">
-        <Card>
+        <Card className="card-interactive">
           <CardHeader className="flex flex-row items-start justify-between gap-4">
             <div className="flex-1">
               <CardTitle>Today's Attendance</CardTitle>
               <CardDescription>{format(new Date(), "EEEE, MMMM do, yyyy")}</CardDescription>
             </div>
              <div className="flex items-center gap-2">
-                 <Button variant="outline" onClick={handleExportToExcel} disabled={!selectedBatchId}>
+                 <Button variant="outline" onClick={handleExportToExcel} disabled={!selectedBatchId} className="button-interactive">
                     <FileSpreadsheet />
                     Export to Excel
                 </Button>
@@ -211,7 +211,7 @@ export default function AttendanceTracker() {
                             onKeyDown={(e) => e.key === 'Enter' && handleManualEntry()}
                              disabled={!selectedBatchId}
                         />
-                        <Button onClick={handleManualEntry}  disabled={!selectedBatchId}>
+                        <Button onClick={handleManualEntry}  disabled={!selectedBatchId} className="button-interactive">
                             <User className="mr-2"/>
                             Mark Present
                         </Button>
@@ -229,7 +229,7 @@ export default function AttendanceTracker() {
                         onRowClick={handleRowClick}
                     />
                     <div className="mt-6 flex justify-end">
-                        <Button onClick={handleSubmitAttendance} disabled={isSubmitting || !selectedBatchId}>
+                        <Button onClick={handleSubmitAttendance} disabled={isSubmitting || !selectedBatchId} className="button-interactive">
                             {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
                             Submit Attendance
                         </Button>
