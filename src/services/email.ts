@@ -40,6 +40,7 @@ export async function sendEmail({ to, subject, body }: Email) {
       ${body}
       --------------------
     `);
+    // Forcing a clear error when not configured is better than silent failure.
     throw new Error(errorMessage);
   }
   
@@ -52,14 +53,17 @@ export async function sendEmail({ to, subject, body }: Email) {
     });
 
     if (error) {
+      // This is the critical part. We need to throw an error with the specific message from Resend.
       console.error("Failed to send email:", error);
-      throw new Error(`Failed to send email: ${error.message || 'An unknown error occurred with the email service.'}`);
+      throw new Error(`[${error.name}] ${error.message}`);
     }
 
     console.log(`Email sent successfully to ${to}`, data);
+    return data;
   } catch (error) {
     console.error("An unexpected error occurred while sending email:", error);
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to send email. ${message}`);
+    // This will catch the error thrown above or any other network/unexpected errors.
+    const message = error instanceof Error ? error.message : "An unknown error occurred in the email service.";
+    throw new Error(message);
   }
 }
