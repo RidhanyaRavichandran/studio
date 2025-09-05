@@ -116,13 +116,13 @@ export default function AttendanceTracker() {
     const result = await handleMarkAbsentees({ absentStudents, date: today });
     
     if (result.error) {
-         toast({
+        toast({
             variant: "destructive",
             title: "An Error Occurred",
-            description: "Could not process absentee notifications. Please try again."
+            description: result.error
         });
     } else {
-         toast({
+        toast({
             title: "Attendance Submitted",
             description: result.message,
         });
