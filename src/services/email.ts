@@ -21,7 +21,7 @@ export type Email = z.infer<typeof EmailSchema>;
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 // On the free tier, Resend requires emails to be sent from a verified domain.
-const SENDER_EMAIL = "gradtwin.janavi@gmail.com"; 
+const SENDER_EMAIL = "onboarding@resend.dev"; 
 
 /**
  * Sends an email using the configured email service provider.
