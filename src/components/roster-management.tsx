@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, type ChangeEvent } from "react";
@@ -59,7 +58,7 @@ import {
 } from "@/components/ui/accordion";
 import Image from "next/image";
 
-export default function RosterManagement() {
+export default function InternManagement() {
   const [batches, setBatches] = useState<Batch[]>(STUDENTS_DATA);
   const [newBatchName, setNewBatchName] = useState("");
   
@@ -169,7 +168,7 @@ export default function RosterManagement() {
     if (!newStudentName.trim() || !newStudentId.trim() || !newStudentEmail.trim() || !newStudentPhone.trim() || !selectedBatch) {
       toast({
         variant: "destructive",
-        title: "Invalid Student Details",
+        title: "Invalid Intern Details",
         description: "Please fill in all fields and select a batch.",
       });
       return;
@@ -181,8 +180,8 @@ export default function RosterManagement() {
     if (studentExists) {
       toast({
         variant: "destructive",
-        title: "Student ID exists",
-        description: "A student with this ID already exists.",
+        title: "Intern ID exists",
+        description: "An intern with this ID already exists.",
       });
       return;
     }
@@ -211,7 +210,7 @@ export default function RosterManagement() {
         addFileInputRef.current.value = "";
     }
     toast({
-      title: "Student Added",
+      title: "Intern Added",
       description: `Successfully added ${newStudentName} to the selected batch.`,
     });
   };
@@ -236,7 +235,7 @@ export default function RosterManagement() {
     }));
 
     toast({
-        title: "Student Updated",
+        title: "Intern Updated",
         description: `${editingStudent.name}'s details have been updated.`,
     });
     
@@ -264,8 +263,8 @@ export default function RosterManagement() {
       )
     );
     toast({
-      title: "Student Deleted",
-      description: "The student has been removed from the batch.",
+      title: "Intern Deleted",
+      description: "The intern has been removed from the batch.",
     });
   };
 
@@ -275,9 +274,9 @@ export default function RosterManagement() {
         <Card className="card-interactive">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Roster Management</CardTitle>
+              <CardTitle>Intern Management</CardTitle>
               <CardDescription>
-                Manage student batches and their details.
+                Manage intern batches and their details.
               </CardDescription>
             </div>
             <div className="flex gap-2">
@@ -315,19 +314,19 @@ export default function RosterManagement() {
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="outline" disabled={batches.length === 0} className="button-interactive">
-                    <UserPlus /> Add Student
+                    <UserPlus /> Add Intern
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Add New Student</DialogTitle>
+                    <DialogTitle>Add New Intern</DialogTitle>
                   </DialogHeader>
                   <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label className="text-right">Photo</Label>
                         <div className="col-span-3 flex items-center gap-4">
                             <Avatar className="h-16 w-16">
-                                <AvatarImage src={newStudentAvatar || `https://picsum.photos/seed/placeholder/100/100`} alt="New Student" />
+                                <AvatarImage src={newStudentAvatar || `https://picsum.photos/seed/placeholder/100/100`} alt="New Intern" />
                                 <AvatarFallback>??</AvatarFallback>
                             </Avatar>
                             <Input 
@@ -342,7 +341,7 @@ export default function RosterManagement() {
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="studentId" className="text-right">
-                        Student ID
+                        Intern ID
                       </Label>
                       <Input
                         id="studentId"
@@ -354,7 +353,7 @@ export default function RosterManagement() {
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="studentName" className="text-right">
-                        Student Name
+                        Intern Name
                       </Label>
                       <Input
                         id="studentName"
@@ -410,7 +409,7 @@ export default function RosterManagement() {
                   </div>
                   <DialogFooter>
                     <DialogClose asChild>
-                      <Button onClick={handleAddStudent} className="button-interactive">Add Student</Button>
+                      <Button onClick={handleAddStudent} className="button-interactive">Add Intern</Button>
                     </DialogClose>
                   </DialogFooter>
                 </DialogContent>
@@ -428,7 +427,7 @@ export default function RosterManagement() {
                   <AccordionItem value={batch.id} key={batch.id}>
                     <div className="flex items-center w-full">
                         <AccordionTrigger className="text-lg font-medium flex-1">
-                            {batch.name} ({batch.students.length} students)
+                            {batch.name} ({batch.students.length} interns)
                         </AccordionTrigger>
                         <div className="flex gap-1 ml-2">
                            <Button variant="ghost" size="icon" onClick={() => handleEditBatch(batch)}>
@@ -513,7 +512,7 @@ export default function RosterManagement() {
                                   colSpan={5}
                                   className="h-24 text-center"
                                 >
-                                  No students in this batch yet.
+                                  No interns in this batch yet.
                                 </TableCell>
                               </TableRow>
                             )}
@@ -536,11 +535,11 @@ export default function RosterManagement() {
         </Card>
       </div>
 
-       {/* Edit Student Dialog */}
+       {/* Edit Intern Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Student</DialogTitle>
+            <DialogTitle>Edit Intern</DialogTitle>
           </DialogHeader>
           {editingStudent && (
              <div className="grid gap-4 py-4">
@@ -563,7 +562,7 @@ export default function RosterManagement() {
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="editStudentId" className="text-right">
-                    Student ID
+                    Intern ID
                     </Label>
                     <Input
                     id="editStudentId"
@@ -574,7 +573,7 @@ export default function RosterManagement() {
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="editStudentName" className="text-right">
-                    Student Name
+                    Intern Name
                     </Label>
                     <Input
                     id="editStudentName"
@@ -654,7 +653,7 @@ export default function RosterManagement() {
                     <AlertDialogDescription>
                         This action cannot be undone. This will permanently delete the
                         <span className="font-semibold"> {deletingBatch?.name} </span>
-                         batch and all its students.
+                         batch and all its interns.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
