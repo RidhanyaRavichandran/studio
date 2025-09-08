@@ -10,6 +10,8 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import nodemailer from "nodemailer";
+
 
 const SendAbsenteeNotificationInputSchema = z.object({
   studentName: z.string().describe('The name of the student.'),
@@ -45,20 +47,30 @@ const emailPrompt = ai.definePrompt({
 
 const sendAbsenteeNotificationFlow = ai.defineFlow(
   {
-    name: 'sendAbsenteeNotificationFlow',
+    name: "sendAbsenteeNotificationFlow",
     inputSchema: SendAbsenteeNotificationInputSchema,
     outputSchema: z.void(),
   },
   async (input) => {
     const { text } = await emailPrompt(input);
-    
-    // In a real application, you would integrate an email service like Nodemailer or SendGrid here.
-    // For this simulation, we'll just log the generated email to the console.
-    console.log("--- Sending Absentee Email ---");
-    console.log(text);
-    console.log("----------------------------");
 
-    // This is a mock process and does not actually send an email.
-    return;
+    // Setup Gmail SMTP
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: "your-email@gmail.com",
+        pass: "your-app-password", // ⚠️ Use App Password, not your real Gmail password
+      },
+    });
+
+    await transporter.sendMail({
+      from: "your-email@gmail.com",
+      to: input.studentEmail,
+      subject: `Absence Notification for ${input.date}`,
+      text, // plain text
+      html: `<pre>${text}</pre>`, // email body as HTML
+    });
+
+    console.log("✅ Email sent to:", input.studentEmail);
   }
 );
