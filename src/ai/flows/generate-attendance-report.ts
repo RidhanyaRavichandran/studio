@@ -72,22 +72,22 @@ const generateAttendanceReportFlow = ai.defineFlow(
     const start = new Date(startDate);
     const end = new Date(endDate);
     
-    let currentDate = start;
-    while (currentDate <= end) {
-      const dayOfWeek = currentDate.getDay();
-      if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Skip Sunday and Saturday
-        for (const student of batch.students) {
-            // Simulate random attendance
-            const status = Math.random() > 0.1 ? 'Present' : 'Absent'; // 90% present rate
-            reportData.push({
-                'Student Name': student.name,
-                'Student ID': student.id,
-                'Date': format(currentDate, 'yyyy-MM-dd'),
-                'Status': status,
-            });
+    // Correctly loop through dates without mutating the loop variable's reference.
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const currentDate = new Date(d);
+        const dayOfWeek = currentDate.getDay();
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Skip Sunday and Saturday
+            for (const student of batch.students) {
+                // Simulate random attendance
+                const status = Math.random() > 0.1 ? 'Present' : 'Absent'; // 90% present rate
+                reportData.push({
+                    'Student Name': student.name,
+                    'Student ID': student.id,
+                    'Date': format(currentDate, 'yyyy-MM-dd'),
+                    'Status': status,
+                });
+            }
         }
-      }
-      currentDate.setDate(currentDate.getDate() + 1);
     }
     
     // We can use a prompt to format this, but for mock data, direct generation is more reliable.
@@ -103,3 +103,4 @@ function format(date: Date, formatString: string): string {
     const day = String(date.getDate()).padStart(2, '0');
     return formatString.replace('yyyy', year.toString()).replace('MM', month).replace('dd', day);
 }
+
