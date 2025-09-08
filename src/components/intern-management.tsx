@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, type ChangeEvent } from "react";
@@ -664,4 +665,5 @@ export default function InternManagement() {
         </AlertDialog>
     </>
   );
-}
+
+    
