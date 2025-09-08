@@ -25,6 +25,7 @@ const MarkAbsentStudentsInputSchema = z.object({
   absentStudents: z.array(AbsentStudentSchema).describe('An array of absent student objects.'),
   date: z.string().describe('The date for which to mark the students absent (YYYY-MM-DD).'),
   sendEmail: z.boolean().describe('Whether to send an email notification to the absent students.'),
+  notificationOnly: z.boolean().optional().describe('If true, only send notifications without marking them absent.'),
 });
 export type MarkAbsentStudentsInput = z.infer<typeof MarkAbsentStudentsInputSchema>;
 
@@ -49,7 +50,7 @@ const markAbsentStudentsFlow = ai.defineFlow(
     inputSchema: MarkAbsentStudentsInputSchema,
     outputSchema: MarkAbsentStudentsOutputSchema,
   },
-  async ({ absentStudents, date, sendEmail }) => {
+  async ({ absentStudents, date, sendEmail, notificationOnly }) => {
     if (absentStudents.length === 0) {
         return {
             markedStudents: [],
@@ -61,18 +62,35 @@ const markAbsentStudentsFlow = ai.defineFlow(
     // For now, we just confirm the list.
     const markedStudents = absentStudents.map(s => ({name: s.name, id: s.id}));
 
-    let message = `Successfully marked ${markedStudents.length} student(s) as absent for ${date}.`;
-
-    if (sendEmail) {
-        await Promise.all(absentStudents.map(student => 
-            sendAbsenteeNotification({
-                studentName: student.name,
-                studentEmail: student.email,
-                date,
-            })
-        ));
-        message += ` Emails have been sent to all absent interns.`;
+    let message = '';
+    
+    if (notificationOnly) {
+         if (sendEmail) {
+            await Promise.all(absentStudents.map(student => 
+                sendAbsenteeNotification({
+                    studentName: student.name,
+                    studentEmail: student.email,
+                    date,
+                })
+            ));
+            message = `Emails have been sent to ${absentStudents.length} absent intern(s).`;
+        } else {
+            message = 'No action taken as notificationOnly was true but sendEmail was false.'
+        }
+    } else {
+        message = `Successfully marked ${markedStudents.length} student(s) as absent for ${date}.`;
+        if (sendEmail) {
+            await Promise.all(absentStudents.map(student => 
+                sendAbsenteeNotification({
+                    studentName: student.name,
+                    studentEmail: student.email,
+                    date,
+                })
+            ));
+            message += ` Emails have also been sent.`;
+        }
     }
+
 
     return {
         markedStudents,

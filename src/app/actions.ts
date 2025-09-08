@@ -39,6 +39,7 @@ const markAbsentSchema = z.object({
   absentStudents: z.array(absentStudentSchema),
   date: z.string(),
   sendEmail: z.boolean(),
+  notificationOnly: z.boolean().optional(),
 });
 
 
@@ -68,7 +69,7 @@ export async function handleGenerateAttendanceReport(data: GenerateAttendanceRep
         return { error: 'Invalid input.' };
     }
     try {
-        const result = await generateAttendanceReport(validatedData.data);
+        const result = await generateAttendanceReport(result.reportData);
         return { reportData: result.reportData };
     } catch (e) {
         console.error(e);

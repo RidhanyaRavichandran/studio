@@ -22,7 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "./ui/label";
-import { Switch } from "./ui/switch";
 
 
 export default function AttendanceTracker() {
@@ -30,11 +29,11 @@ export default function AttendanceTracker() {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isNotifying, setIsNotifying] = useState(false);
   const [manualStudentId, setManualStudentId] = useState("");
   const { toast } = useToast();
   const [selectedBatchId, setSelectedBatchId] = useState<string>(STUDENTS_DATA[0]?.id || "");
   const [currentDate, setCurrentDate] = useState("");
-  const [sendEmail, setSendEmail] = useState(false);
 
   useEffect(() => {
     setCurrentDate(format(new Date(), "EEEE, MMMM do, yyyy"));
@@ -103,12 +102,16 @@ export default function AttendanceTracker() {
     setSelectedStudent(student);
     setIsDialogOpen(true);
   };
+
+  const getAbsentStudents = () => {
+    if (!selectedBatch) return [];
+    const presentIds = new Set(scannedStudents.map(s => s.id));
+    return studentsInBatch.filter(student => !presentIds.has(student.id));
+  };
   
   const handleSubmitAttendance = async () => {
-    if (!selectedBatch) return;
+    const absentStudents = getAbsentStudents();
     setIsSubmitting(true);
-    const presentIds = new Set(scannedStudents.map(s => s.id));
-    const absentStudents = studentsInBatch.filter(student => !presentIds.has(student.id));
 
     if (absentStudents.length === 0) {
         toast({
@@ -120,7 +123,7 @@ export default function AttendanceTracker() {
     }
 
     const today = new Date().toISOString().split('T')[0];
-    const result = await handleMarkAbsentees({ absentStudents, date: today, sendEmail });
+    const result = await handleMarkAbsentees({ absentStudents, date: today, sendEmail: false });
     
     if (result.error) {
         toast({
@@ -136,6 +139,37 @@ export default function AttendanceTracker() {
     }
     setIsSubmitting(false);
   }
+
+  const handleNotifyAbsentees = async () => {
+    const absentStudents = getAbsentStudents();
+    setIsNotifying(true);
+     if (absentStudents.length === 0) {
+        toast({
+            title: "No one is absent",
+            description: "All interns are present today."
+        });
+        setIsNotifying(false);
+        return;
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    const result = await handleMarkAbsentees({ absentStudents, date: today, sendEmail: true, notificationOnly: true });
+
+    if (result.error) {
+        toast({
+            variant: "destructive",
+            title: "Failed to Send Emails",
+            description: result.error,
+        });
+    } else {
+        toast({
+            title: "Notifications Sent",
+            description: result.message,
+        });
+    }
+    setIsNotifying(false);
+  }
+
 
   const handleExportToExcel = () => {
     if (!selectedBatch) return;
@@ -176,6 +210,8 @@ export default function AttendanceTracker() {
         description: "The daily attendance report has been downloaded."
     })
   };
+
+  const absentCount = studentsInBatch.length - scannedStudents.length;
 
   return (
     <>
@@ -240,13 +276,10 @@ export default function AttendanceTracker() {
                         onRowClick={handleRowClick}
                     />
                     <div className="mt-6 flex items-center justify-end gap-4">
-                        <div className="flex items-center space-x-2">
-                            <Switch id="email-absentees" checked={sendEmail} onCheckedChange={setSendEmail} />
-                            <Label htmlFor="email-absentees" className="flex items-center gap-2">
-                                <Mail />
-                                Email Absentees
-                            </Label>
-                        </div>
+                        <Button onClick={handleNotifyAbsentees} disabled={isNotifying || !selectedBatchId || absentCount === 0} className="button-interactive" variant="outline">
+                            {isNotifying ? <Loader2 className="animate-spin" /> : <Mail />}
+                            Email Absentees ({absentCount})
+                        </Button>
                         <Button onClick={handleSubmitAttendance} disabled={isSubmitting || !selectedBatchId} className="button-interactive">
                             {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
                             Submit Attendance
