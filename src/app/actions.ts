@@ -4,7 +4,6 @@
 import { generateStudentSummary, GenerateStudentSummaryInput } from '@/ai/flows/generate-student-summary';
 import { markAbsentStudents, MarkAbsentStudentsInput } from '@/ai/flows/mark-absent-students';
 import { generateAttendanceReport, GenerateAttendanceReportInput } from '@/ai/flows/generate-attendance-report';
-import { sendSupportRequest, SendSupportRequestInput } from '@/ai/flows/send-support-request';
 import { z } from 'zod';
 
 const generateSummarySchema = z.object({
@@ -73,25 +72,5 @@ export async function handleGenerateAttendanceReport(data: GenerateAttendanceRep
     } catch (e) {
         console.error(e);
         return { error: 'Failed to generate attendance report.' };
-    }
-}
-
-const sendSupportRequestSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email("Invalid email address"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
-
-export async function handleSupportRequest(data: SendSupportRequestInput) {
-    const validatedData = sendSupportRequestSchema.safeParse(data);
-    if (!validatedData.success) {
-        return { error: 'Invalid input.' };
-    }
-    try {
-        const result = await sendSupportRequest(validatedData.data);
-        return result;
-    } catch (e) {
-        console.error(e);
-        return { error: 'Failed to send support request.' };
     }
 }

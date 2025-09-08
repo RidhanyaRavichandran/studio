@@ -4,14 +4,13 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookMarked, LayoutDashboard, Users, FileText, UserCircle, LifeBuoy } from 'lucide-react';
+import { BookMarked, LayoutDashboard, Users, FileText, UserCircle } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -87,14 +86,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/support'}>
-                <Link href="/support">
-                  <LifeBuoy />
-                  Support
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
@@ -117,7 +108,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <DropdownMenuItem onClick={() => router.push('/account')}>
                 My Account
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/support')}>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
