@@ -4,7 +4,6 @@
 import { useState, useEffect } from "react";
 import { UserX, Loader2, FileSpreadsheet, User, Send, Mail } from "lucide-react";
 import { format } from "date-fns";
-import { STUDENTS_DATA } from "@/lib/mock-data";
 import type { Student, ScannedStudent, Batch } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,9 +21,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "./ui/label";
+import { useStudentData } from "@/context/student-data-context";
 
 
 export default function AttendanceTracker() {
+  const { batches } = useStudentData();
   const [scannedStudents, setScannedStudents] = useState<ScannedStudent[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -32,14 +33,14 @@ export default function AttendanceTracker() {
   const [isNotifying, setIsNotifying] = useState(false);
   const [manualStudentId, setManualStudentId] = useState("");
   const { toast } = useToast();
-  const [selectedBatchId, setSelectedBatchId] = useState<string>(STUDENTS_DATA[0]?.id || "");
+  const [selectedBatchId, setSelectedBatchId] = useState<string>(batches[0]?.id || "");
   const [currentDate, setCurrentDate] = useState("");
 
   useEffect(() => {
     setCurrentDate(format(new Date(), "EEEE, MMMM do, yyyy"));
   }, []);
 
-  const selectedBatch = STUDENTS_DATA.find(b => b.id === selectedBatchId);
+  const selectedBatch = batches.find(b => b.id === selectedBatchId);
   const studentsInBatch = selectedBatch ? selectedBatch.students : [];
 
   const handleBatchChange = (batchId: string) => {
@@ -113,7 +114,7 @@ export default function AttendanceTracker() {
     const absentStudents = getAbsentStudents();
     setIsSubmitting(true);
 
-    if (absentStudents.length === 0) {
+    if (absentStudents.length === 0 && scannedStudents.length > 0) {
         toast({
             title: "All students are present!",
             description: "No absentees to mark."
@@ -233,12 +234,12 @@ export default function AttendanceTracker() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="batch-select">Select Batch</Label>
-                    <Select onValueChange={handleBatchChange} value={selectedBatchId} disabled={STUDENTS_DATA.length === 0}>
+                    <Select onValueChange={handleBatchChange} defaultValue={selectedBatchId} disabled={batches.length === 0}>
                         <SelectTrigger id="batch-select">
                             <SelectValue placeholder="Select a batch" />
                         </SelectTrigger>
                         <SelectContent>
-                            {STUDENTS_DATA.map((batch) => (
+                            {batches.map((batch) => (
                             <SelectItem key={batch.id} value={batch.id}>
                                 {batch.name}
                             </SelectItem>

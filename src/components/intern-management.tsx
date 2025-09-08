@@ -3,7 +3,6 @@
 
 import { useState, useRef, type ChangeEvent } from "react";
 import { PlusCircle, Trash2, UserPlus, Edit, Pencil } from "lucide-react";
-import { STUDENTS_DATA } from "@/lib/mock-data";
 import type { Student, Batch } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,9 +57,10 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import Image from "next/image";
+import { useStudentData } from "@/context/student-data-context";
 
 export default function InternManagement() {
-  const [batches, setBatches] = useState<Batch[]>(STUDENTS_DATA);
+  const { batches, setBatches } = useStudentData();
   const [newBatchName, setNewBatchName] = useState("");
   
   const [newStudentName, setNewStudentName] = useState("");
@@ -81,7 +81,7 @@ export default function InternManagement() {
 
 
   const [selectedBatch, setSelectedBatch] = useState<string>(
-    STUDENTS_DATA[0]?.id || ""
+    batches[0]?.id || ""
   );
   
   const addFileInputRef = useRef<HTMLInputElement>(null);
@@ -394,7 +394,7 @@ export default function InternManagement() {
                       <Label htmlFor="batch" className="text-right">
                         Batch
                       </Label>
-                      <Select onValueChange={setSelectedBatch} value={selectedBatch}>
+                      <Select onValueChange={setSelectedBatch} defaultValue={selectedBatch}>
                         <SelectTrigger className="col-span-3">
                           <SelectValue placeholder="Select a batch" />
                         </SelectTrigger>

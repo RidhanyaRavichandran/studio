@@ -29,12 +29,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { STUDENTS_DATA } from "@/lib/mock-data";
 import { useToast } from "@/hooks/use-toast";
 import { handleGenerateAttendanceReport } from "@/app/actions";
 import { Label } from "./ui/label";
+import { useStudentData } from "@/context/student-data-context";
 
 export default function ReportGenerator() {
+  const { batches } = useStudentData();
   const [selectedBatch, setSelectedBatch] = useState<string | null>(null);
   const [date, setDate] = useState<DateRange | undefined>({
     from: new Date(),
@@ -82,7 +83,7 @@ export default function ReportGenerator() {
       const studentData: { [studentId: string]: { [key: string]: string } } = {};
       const dateColumns = new Set<string>();
       
-      const batchData = STUDENTS_DATA.find(b => b.id === selectedBatch);
+      const batchData = batches.find(b => b.id === selectedBatch);
       const studentDetailsMap = new Map(batchData?.students.map(s => [s.id, s]));
 
       result.reportData.forEach(record => {
@@ -102,7 +103,7 @@ export default function ReportGenerator() {
       const sortedDates = Array.from(dateColumns).sort();
       const pivotedData = Object.values(studentData);
 
-      const batchName = STUDENTS_DATA.find(b => b.id === selectedBatch)?.name || 'report';
+      const batchName = batches.find(b => b.id === selectedBatch)?.name || 'report';
       const reportFileName = `${batchName.replace(/\s+/g, '-')}-attendance-${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
       
       const worksheet = XLSX.utils.json_to_sheet(pivotedData, { header: ['Student ID', 'Student Name', 'Email', 'Phone', ...sortedDates] });
@@ -145,7 +146,7 @@ export default function ReportGenerator() {
                     <SelectValue placeholder="Select a batch" />
                 </SelectTrigger>
                 <SelectContent>
-                    {STUDENTS_DATA.map((batch) => (
+                    {batches.map((batch) => (
                     <SelectItem key={batch.id} value={batch.id}>
                         {batch.name}
                     </SelectItem>
