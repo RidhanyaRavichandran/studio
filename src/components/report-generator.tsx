@@ -81,13 +81,19 @@ export default function ReportGenerator() {
       // Pivot data to have dates as columns
       const studentData: { [studentId: string]: { [key: string]: string } } = {};
       const dateColumns = new Set<string>();
+      
+      const batchData = STUDENTS_DATA.find(b => b.id === selectedBatch);
+      const studentDetailsMap = new Map(batchData?.students.map(s => [s.id, s]));
 
       result.reportData.forEach(record => {
         dateColumns.add(record.Date);
         if (!studentData[record['Student ID']]) {
+          const details = studentDetailsMap.get(record['Student ID']);
           studentData[record['Student ID']] = {
             'Student ID': record['Student ID'],
             'Student Name': record['Student Name'],
+            'Email': details?.email || 'N/A',
+            'Phone': details?.phone || 'N/A',
           };
         }
         studentData[record['Student ID']][record.Date] = record.Status;
@@ -99,13 +105,15 @@ export default function ReportGenerator() {
       const batchName = STUDENTS_DATA.find(b => b.id === selectedBatch)?.name || 'report';
       const reportFileName = `${batchName.replace(/\s+/g, '-')}-attendance-${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
       
-      const worksheet = XLSX.utils.json_to_sheet(pivotedData, { header: ['Student ID', 'Student Name', ...sortedDates] });
+      const worksheet = XLSX.utils.json_to_sheet(pivotedData, { header: ['Student ID', 'Student Name', 'Email', 'Phone', ...sortedDates] });
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance Report');
       
       const columnWidths = [
         { wch: 15 }, // Student ID
         { wch: 25 }, // Student Name
+        { wch: 30 }, // Email
+        { wch: 15 }, // Phone
         ...sortedDates.map(() => ({ wch: 12 })) // Dates
       ];
       worksheet['!cols'] = columnWidths;
