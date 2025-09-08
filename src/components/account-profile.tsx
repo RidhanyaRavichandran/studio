@@ -26,6 +26,7 @@ export default function AccountProfile() {
     name: "The Teacher",
     email: "teacher@attendease.com",
     avatarUrl: "https://picsum.photos/seed/teacher/100/100",
+    role: "Administrator",
   });
 
   const [profile, setProfile] = useState({ ...originalProfile });
@@ -110,7 +111,7 @@ export default function AccountProfile() {
             </div>
              <div className="grid gap-2">
               <Label htmlFor="role">Role</Label>
-              <Input id="role" defaultValue="Administrator" disabled />
+              <Input id="role" value={profile.role} onChange={(e) => setProfile({...profile, role: e.target.value})} disabled={!isEditing} />
             </div>
           </div>
         </CardContent>
