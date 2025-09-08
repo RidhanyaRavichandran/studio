@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { UserX, Loader2, FileSpreadsheet, User, Send } from "lucide-react";
 import { format } from "date-fns";
 import { STUDENTS_DATA } from "@/lib/mock-data";
@@ -32,6 +32,11 @@ export default function AttendanceTracker() {
   const [manualStudentId, setManualStudentId] = useState("");
   const { toast } = useToast();
   const [selectedBatchId, setSelectedBatchId] = useState<string>(STUDENTS_DATA[0]?.id || "");
+  const [currentDate, setCurrentDate] = useState("");
+
+  useEffect(() => {
+    setCurrentDate(format(new Date(), "EEEE, MMMM do, yyyy"));
+  }, []);
 
   const selectedBatch = STUDENTS_DATA.find(b => b.id === selectedBatchId);
   const studentsInBatch = selectedBatch ? selectedBatch.students : [];
@@ -177,7 +182,7 @@ export default function AttendanceTracker() {
           <CardHeader className="flex flex-row items-start justify-between gap-4">
             <div className="flex-1">
               <CardTitle>Today's Attendance</CardTitle>
-              <CardDescription>{format(new Date(), "EEEE, MMMM do, yyyy")}</CardDescription>
+              <CardDescription>{currentDate}</CardDescription>
             </div>
              <div className="flex items-center gap-2">
                  <Button variant="outline" onClick={handleExportToExcel} disabled={!selectedBatchId} className="button-interactive">
