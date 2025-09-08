@@ -69,7 +69,7 @@ export async function handleGenerateAttendanceReport(data: GenerateAttendanceRep
         return { error: 'Invalid input.' };
     }
     try {
-        const result = await generateAttendanceReport(result.reportData);
+        const result = await generateAttendanceReport(validatedData.data);
         return { reportData: result.reportData };
     } catch (e) {
         console.error(e);
