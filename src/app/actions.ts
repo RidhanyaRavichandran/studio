@@ -38,6 +38,7 @@ const absentStudentSchema = z.object({
 const markAbsentSchema = z.object({
   absentStudents: z.array(absentStudentSchema),
   date: z.string(),
+  sendEmail: z.boolean(),
 });
 
 

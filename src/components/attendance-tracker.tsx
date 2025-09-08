@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { UserX, Loader2, FileSpreadsheet, User, Send } from "lucide-react";
+import { UserX, Loader2, FileSpreadsheet, User, Send, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { STUDENTS_DATA } from "@/lib/mock-data";
 import type { Student, ScannedStudent, Batch } from "@/lib/types";
@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "./ui/label";
+import { Switch } from "./ui/switch";
 
 
 export default function AttendanceTracker() {
@@ -33,6 +34,7 @@ export default function AttendanceTracker() {
   const { toast } = useToast();
   const [selectedBatchId, setSelectedBatchId] = useState<string>(STUDENTS_DATA[0]?.id || "");
   const [currentDate, setCurrentDate] = useState("");
+  const [sendEmail, setSendEmail] = useState(false);
 
   useEffect(() => {
     setCurrentDate(format(new Date(), "EEEE, MMMM do, yyyy"));
@@ -118,7 +120,7 @@ export default function AttendanceTracker() {
     }
 
     const today = new Date().toISOString().split('T')[0];
-    const result = await handleMarkAbsentees({ absentStudents, date: today });
+    const result = await handleMarkAbsentees({ absentStudents, date: today, sendEmail });
     
     if (result.error) {
         toast({
@@ -237,7 +239,14 @@ export default function AttendanceTracker() {
                         scannedStudents={scannedStudents}
                         onRowClick={handleRowClick}
                     />
-                    <div className="mt-6 flex justify-end">
+                    <div className="mt-6 flex items-center justify-end gap-4">
+                        <div className="flex items-center space-x-2">
+                            <Switch id="email-absentees" checked={sendEmail} onCheckedChange={setSendEmail} />
+                            <Label htmlFor="email-absentees" className="flex items-center gap-2">
+                                <Mail />
+                                Email Absentees
+                            </Label>
+                        </div>
                         <Button onClick={handleSubmitAttendance} disabled={isSubmitting || !selectedBatchId} className="button-interactive">
                             {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
                             Submit Attendance

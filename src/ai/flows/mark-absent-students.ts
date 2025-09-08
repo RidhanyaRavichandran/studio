@@ -2,7 +2,7 @@
 'use server';
 
 /**
- * @fileOverview Marks students absent.
+ * @fileOverview Marks students absent and optionally triggers an email notification.
  *
  * - markAbsentStudents - A function that handles the process of marking students absent.
  * - MarkAbsentStudentsInput - The input type for the markAbsentStudents function.
@@ -10,7 +10,8 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
+import { sendAbsenteeNotification } from './send-absentee-notification';
 
 const AbsentStudentSchema = z.object({
     id: z.string(),
@@ -23,6 +24,7 @@ const AbsentStudentSchema = z.object({
 const MarkAbsentStudentsInputSchema = z.object({
   absentStudents: z.array(AbsentStudentSchema).describe('An array of absent student objects.'),
   date: z.string().describe('The date for which to mark the students absent (YYYY-MM-DD).'),
+  sendEmail: z.boolean().describe('Whether to send an email notification to the absent students.'),
 });
 export type MarkAbsentStudentsInput = z.infer<typeof MarkAbsentStudentsInputSchema>;
 
@@ -41,36 +43,14 @@ export async function markAbsentStudents(input: MarkAbsentStudentsInput): Promis
   return markAbsentStudentsFlow(input);
 }
 
-
-const markAbsentStudentsPrompt = ai.definePrompt({
-  name: 'markAbsentStudentsPrompt',
-  input: {
-    schema: MarkAbsentStudentsInputSchema,
-  },
-  output: {
-    schema: MarkAbsentStudentsOutputSchema,
-  },
-  prompt: `You are an AI assistant for a school's administrative system.
-
-Your task is to process a list of absent students for a given date.
-
-Here is the list of absent students for {{date}}:
-{{#each absentStudents}}
-- Name: {{this.name}}, ID: {{this.id}}
-{{/each}}
-
-Acknowledge that these students have been marked as absent and return a confirmation message.
-`,
-});
-
 const markAbsentStudentsFlow = ai.defineFlow(
   {
     name: 'markAbsentStudentsFlow',
     inputSchema: MarkAbsentStudentsInputSchema,
     outputSchema: MarkAbsentStudentsOutputSchema,
   },
-  async input => {
-    if (input.absentStudents.length === 0) {
+  async ({ absentStudents, date, sendEmail }) => {
+    if (absentStudents.length === 0) {
         return {
             markedStudents: [],
             message: "No students were absent."
@@ -79,11 +59,24 @@ const markAbsentStudentsFlow = ai.defineFlow(
     
     // In a real application, this is where you would update your database.
     // For now, we just confirm the list.
-    const markedStudents = input.absentStudents.map(s => ({name: s.name, id: s.id}));
+    const markedStudents = absentStudents.map(s => ({name: s.name, id: s.id}));
+
+    let message = `Successfully marked ${markedStudents.length} student(s) as absent for ${date}.`;
+
+    if (sendEmail) {
+        await Promise.all(absentStudents.map(student => 
+            sendAbsenteeNotification({
+                studentName: student.name,
+                studentEmail: student.email,
+                date,
+            })
+        ));
+        message += ` Emails have been sent to all absent interns.`;
+    }
 
     return {
         markedStudents,
-        message: `Successfully marked ${markedStudents.length} student(s) as absent for ${input.date}.`
+        message,
     };
   }
 );
