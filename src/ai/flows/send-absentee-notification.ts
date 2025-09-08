@@ -31,7 +31,7 @@ const emailPrompt = ai.definePrompt({
       You are an administrative assistant for a tech company's internship program.
       Your task is to draft a professional and friendly email to an intern who was marked absent.
 
-      The email should be sent from gradtwin.janavi@gmail.com.
+      The email should be sent from {{fromEmail}}.
       The recipient is {{studentName}} at {{studentEmail}}.
       The subject should be "Absence Notification for {{date}}".
       
@@ -41,7 +41,7 @@ const emailPrompt = ai.definePrompt({
       3. Ask them to reply to the email if this is a mistake or to provide a reason for their absence.
       4. End with a professional closing.
 
-      Generate the full email content including "To", "From", "Subject", and "Body".
+      Generate just the body of the email, not the headers.
     `,
 });
 
@@ -52,23 +52,28 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async (input) => {
-    const { text } = await emailPrompt(input);
+    const fromEmail = process.env.GMAIL_USER;
+    if (!fromEmail) {
+        throw new Error("GMAIL_USER environment variable not set.");
+    }
+    
+    const { text } = await emailPrompt({...input, fromEmail });
 
     // Setup Gmail SMTP
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: "your-email@gmail.com",
-        pass: "your-app-password", // ⚠️ Use App Password, not your real Gmail password
+        user: fromEmail,
+        pass: process.env.GMAIL_APP_PASSWORD, // ⚠️ Use App Password, not your real Gmail password
       },
     });
 
     await transporter.sendMail({
-      from: "your-email@gmail.com",
+      from: `"AttendEase" <${fromEmail}>`,
       to: input.studentEmail,
       subject: `Absence Notification for ${input.date}`,
       text, // plain text
-      html: `<pre>${text}</pre>`, // email body as HTML
+      html: `<pre>${text.replace(/\n/g, '<br>')}</pre>`, // email body as HTML
     });
 
     console.log("✅ Email sent to:", input.studentEmail);
