@@ -1,9 +1,9 @@
+
 'use server';
 
 import { generateStudentSummary, GenerateStudentSummaryInput } from '@/ai/flows/generate-student-summary';
 import { markAbsentStudents, MarkAbsentStudentsInput } from '@/ai/flows/mark-absent-students';
 import { generateAttendanceReport, GenerateAttendanceReportInput } from '@/ai/flows/generate-attendance-report';
-import { sendAbsenteeNotification } from '@/ai/flows/send-absentee-notification';
 import { z } from 'zod';
 
 const generateSummarySchema = z.object({
@@ -50,22 +50,11 @@ export async function handleMarkAbsentees(data: MarkAbsentStudentsInput) {
 
   try {
     const result = await markAbsentStudents(validatedData.data);
-
-    // ✅ Send email if requested
-    if (validatedData.data.sendEmail) {
-      for (const student of validatedData.data.absentStudents) {
-        await sendAbsenteeNotification({
-          studentName: student.name,
-          studentEmail: student.email,
-          date: validatedData.data.date,
-        });
-      }
-    }
-
     return { ...result };
-  } catch (e) {
+  } catch (e: any) {
     console.error(e);
-    return { error: 'Failed to mark absentees or send emails.' };
+    // Pass the specific error message back to the client
+    return { error: e.message || 'Failed to mark absentees or send emails.' };
   }
 }
 

@@ -58,14 +58,8 @@ const markAbsentStudentsFlow = ai.defineFlow(
         }
     }
     
-    // In a real application, this is where you would update your database.
-    // For now, we just confirm the list.
-    const markedStudents = absentStudents.map(s => ({name: s.name, id: s.id}));
-
-    let message = '';
-    
-    if (notificationOnly) {
-         if (sendEmail) {
+    if (sendEmail) {
+        try {
             await Promise.all(absentStudents.map(student => 
                 sendAbsenteeNotification({
                     studentName: student.name,
@@ -73,6 +67,20 @@ const markAbsentStudentsFlow = ai.defineFlow(
                     date,
                 })
             ));
+        } catch (e: any) {
+             console.error("Email sending failed:", e);
+             // It's important to re-throw or handle the error to provide feedback to the user.
+             throw new Error(`Failed to send one or more emails. Please check server logs. Original error: ${e.message}`);
+        }
+    }
+
+    // In a real application, this is where you would update your database.
+    // For now, we just confirm the list.
+    const markedStudents = absentStudents.map(s => ({name: s.name, id: s.id}));
+    let message = '';
+    
+    if (notificationOnly) {
+         if (sendEmail) {
             message = `Emails have been sent to ${absentStudents.length} absent intern(s).`;
         } else {
             message = 'No action taken as notificationOnly was true but sendEmail was false.'
@@ -80,13 +88,6 @@ const markAbsentStudentsFlow = ai.defineFlow(
     } else {
         message = `Successfully marked ${markedStudents.length} student(s) as absent for ${date}.`;
         if (sendEmail) {
-            await Promise.all(absentStudents.map(student => 
-                sendAbsenteeNotification({
-                    studentName: student.name,
-                    studentEmail: student.email,
-                    date,
-                })
-            ));
             message += ` Emails have also been sent.`;
         }
     }

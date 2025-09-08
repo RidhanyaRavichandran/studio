@@ -26,7 +26,10 @@ export async function sendAbsenteeNotification(input: SendAbsenteeNotificationIn
 
 const emailPrompt = ai.definePrompt({
     name: 'sendAbsenteeEmailPrompt',
-    input: { schema: SendAbsenteeNotificationInputSchema },
+    input: { schema: z.object({
+        ...SendAbsenteeNotificationInputSchema.shape,
+        fromEmail: z.string(),
+    })},
     prompt: `
       You are an administrative assistant for a tech company's internship program.
       Your task is to draft a professional and friendly email to an intern who was marked absent.
@@ -54,7 +57,12 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
   async (input) => {
     const fromEmail = process.env.GMAIL_USER;
     if (!fromEmail) {
-        throw new Error("GMAIL_USER environment variable not set.");
+        console.error("GMAIL_USER environment variable not set.");
+        throw new Error("Sender email is not configured.");
+    }
+    if (!process.env.GMAIL_APP_PASSWORD) {
+        console.error("GMAIL_APP_PASSWORD environment variable not set.");
+        throw new Error("Sender email password is not configured.");
     }
     
     const { text } = await emailPrompt({...input, fromEmail });
@@ -68,14 +76,20 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
       },
     });
 
-    await transporter.sendMail({
-      from: `"AttendEase" <${fromEmail}>`,
-      to: input.studentEmail,
-      subject: `Absence Notification for ${input.date}`,
-      text, // plain text
-      html: `<pre>${text.replace(/\n/g, '<br>')}</pre>`, // email body as HTML
-    });
+    try {
+        await transporter.sendMail({
+            from: `"AttendEase" <${fromEmail}>`,
+            to: input.studentEmail,
+            subject: `Absence Notification for ${input.date}`,
+            text, // plain text
+            html: `<pre style="font-family: sans-serif; font-size: 1rem;">${text.replace(/\n/g, '<br>')}</pre>`, // email body as HTML
+        });
 
-    console.log("✅ Email sent to:", input.studentEmail);
+        console.log("✅ Email sent to:", input.studentEmail);
+    } catch (error) {
+        console.error("❌ Failed to send email to:", input.studentEmail, error);
+        // We throw here to ensure the calling action knows about the failure.
+        throw new Error(`Failed to send email to ${input.studentEmail}.`);
+    }
   }
 );
