@@ -140,6 +140,8 @@ export default function AttendanceTracker() {
       return {
         'Student ID': student.id,
         'Student Name': student.name,
+        'Email': student.email,
+        'Phone': student.phone,
         'Status': presentStudent ? 'Present' : 'Absent',
         'Scan Time': presentStudent ? format(presentStudent.scanTime, 'p') : 'N/A',
       };
@@ -153,6 +155,8 @@ export default function AttendanceTracker() {
     worksheet['!cols'] = [
         { wch: 15 }, // Student ID
         { wch: 25 }, // Student Name
+        { wch: 30 }, // Email
+        { wch: 15 }, // Phone
         { wch: 10 }, // Status
         { wch: 15 }, // Scan Time
     ];
@@ -162,7 +166,7 @@ export default function AttendanceTracker() {
 
     toast({
         title: "Export Successful",
-        description: "The attendance report has been downloaded."
+        description: "The daily attendance report has been downloaded."
     })
   };
 
