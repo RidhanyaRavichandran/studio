@@ -5,7 +5,7 @@
  * @fileOverview Marks students absent and optionally triggers an email notification.
  *
  * - markAbsentStudents - A function that handles the process of marking students absent.
- * - MarkAbsentStudentsInput - The input type for the markAbsentStudents function.
+ * - MarkAbsentStudentsInput - The input type for the markAbsentstudents function.
  * - MarkAbsentStudentsOutput - The return type for the markAbsentStudents function.
  */
 
