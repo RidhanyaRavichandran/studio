@@ -56,13 +56,15 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
   },
   async (input) => {
     const fromEmail = process.env.GMAIL_USER;
+    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+
     if (!fromEmail) {
         console.error("GMAIL_USER environment variable not set.");
-        throw new Error("Sender email is not configured.");
+        throw new Error("Sender email (GMAIL_USER) is not configured in .env.local.");
     }
-    if (!process.env.GMAIL_APP_PASSWORD) {
+    if (!gmailAppPassword) {
         console.error("GMAIL_APP_PASSWORD environment variable not set.");
-        throw new Error("Sender email password is not configured.");
+        throw new Error("Sender email password (GMAIL_APP_PASSWORD) is not configured in .env.local.");
     }
     
     const { text } = await emailPrompt({...input, fromEmail });
@@ -72,7 +74,7 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
       service: "gmail",
       auth: {
         user: fromEmail,
-        pass: process.env.GMAIL_APP_PASSWORD, // ⚠️ Use App Password, not your real Gmail password
+        pass: gmailAppPassword,
       },
     });
 
