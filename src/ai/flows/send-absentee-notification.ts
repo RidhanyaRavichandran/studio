@@ -31,7 +31,7 @@ const emailPrompt = ai.definePrompt({
         fromEmail: z.string(),
     })},
     prompt: `
-      You are an administrative assistant for a tech company's internship program.
+      You are an administrative assistant for gradtwin.
       Your task is to draft a professional and friendly email to an intern who was marked absent.
 
       The email should be sent from {{fromEmail}}.
@@ -67,7 +67,9 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
         throw new Error("Sender email password (GMAIL_APP_PASSWORD) is not configured in .env.local.");
     }
     
+    console.log(`Generating email body for ${input.studentName}...`);
     const { text } = await emailPrompt({...input, fromEmail });
+    console.log(`Email body generated.`);
 
     // Setup Gmail SMTP
     const transporter = nodemailer.createTransport({
@@ -79,6 +81,7 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
     });
 
     try {
+        console.log(`Attempting to send email from ${fromEmail} to ${input.studentEmail}...`);
         await transporter.sendMail({
             from: `"AttendEase" <${fromEmail}>`,
             to: input.studentEmail,
@@ -91,7 +94,7 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
     } catch (error) {
         console.error("❌ Failed to send email to:", input.studentEmail, error);
         // We throw here to ensure the calling action knows about the failure.
-        throw new Error(`Failed to send email to ${input.studentEmail}.`);
+        throw new Error(`Failed to send email to ${input.studentEmail}. Please check server logs for details.`);
     }
   }
 );
