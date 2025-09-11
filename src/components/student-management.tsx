@@ -33,12 +33,6 @@ export default function StudentManagement() {
   const [newStudentData, setNewStudentData] = useState({ id: '', name: '', email: '', phone: '' });
   const [selectedBatchForImport, setSelectedBatchForImport] = useState<string>('');
 
-  useEffect(() => {
-    if (batches.length > 0) {
-      setOpenBatches([batches[0].id]);
-    }
-  }, []);
-
   const handleToggleAll = (action: 'open' | 'close') => {
     if (action === 'open') {
       setOpenBatches(batches.map(b => b.id));
