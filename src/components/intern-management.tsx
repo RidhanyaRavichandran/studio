@@ -334,10 +334,11 @@ export default function InternManagement() {
     <>
       <div className="grid grid-cols-1 gap-6">
         <Card className="card-interactive">
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <CardTitle>Intern Management</CardTitle>
-              <div className="flex gap-2">
+          <CardHeader className="p-4">
+            <CardTitle>Intern Management</CardTitle>
+          </CardHeader>
+          <CardContent>
+             <div className="flex gap-2 mb-4">
                 <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
@@ -504,9 +505,6 @@ export default function InternManagement() {
                   </DialogContent>
                 </Dialog>
               </div>
-            </div>
-          </CardHeader>
-          <CardContent>
             {batches.length > 0 ? (
               <Accordion
                 type="single"
