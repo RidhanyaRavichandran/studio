@@ -1,13 +1,11 @@
 
 import { AppLayout } from '@/components/app-layout';
-import InternManagement from '@/components/intern-management';
+import InternMaintenance from '@/components/intern-maintenance';
 
 export default function InternPage() {
   return (
     <AppLayout>
-      <InternManagement />
+      <InternMaintenance />
     </AppLayout>
   );
 }
-
-    

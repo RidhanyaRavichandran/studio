@@ -60,7 +60,7 @@ import { useStudentData } from "@/context/student-data-context";
 import * as XLSX from "xlsx";
 
 
-export default function InternManagement() {
+export default function InternMaintenance() {
   const { batches, setBatches } = useStudentData();
   const [newBatchName, setNewBatchName] = useState("");
   
@@ -334,11 +334,11 @@ export default function InternManagement() {
     <>
       <div className="grid grid-cols-1 gap-6">
         <Card className="card-interactive">
-          <CardHeader className="p-4">
-            <CardTitle>Intern Management</CardTitle>
+          <CardHeader className="p-4 pb-0">
+            <CardTitle>Intern Maintenance</CardTitle>
           </CardHeader>
           <CardContent>
-             <div className="flex gap-2 mb-4">
+             <div className="flex gap-2 my-4">
                 <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
@@ -725,10 +725,3 @@ export default function InternManagement() {
         </AlertDialog>
     </>
   );
-
-    
-
-
-
-    
-    
