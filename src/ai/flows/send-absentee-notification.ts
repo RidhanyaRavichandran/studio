@@ -32,19 +32,19 @@ const emailPrompt = ai.definePrompt({
     })},
     prompt: `
       You are an administrative assistant for gradtwin.
-      Your task is to draft a professional and friendly email to an intern who was marked absent.
+      Your task is to draft a professional and formal email to an intern regarding their absence.
 
       The email should be sent from {{fromEmail}}.
       The recipient is {{studentName}} at {{studentEmail}}.
-      The subject should be "Absence Notification for {{date}}".
+      The subject must be: "Absence Notification for {{date}}".
       
-      The body of the email should:
-      1. Greet the intern by name.
-      2. Inform them that they were marked as absent for the specified date.
-      3. Ask them to reply to the email if this is a mistake or to provide a reason for their absence.
-      4. End with a professional closing.
+      The body of the email must:
+      1. Greet the intern formally (e.g., "Dear {{studentName}},").
+      2. State clearly that our records indicate they were absent on the specified date.
+      3. Instruct them to reply to this email if this is an error or to provide a reason for their absence.
+      4. Conclude with a professional closing, such as "Sincerely," followed by "The gradtwin Team". Do not include a personal name.
 
-      Generate just the body of the email, not the headers.
+      Generate only the body of the email, not the subject or other headers.
     `,
 });
 
@@ -83,7 +83,7 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
     try {
         console.log(`Attempting to send email from ${fromEmail} to ${input.studentEmail}...`);
         await transporter.sendMail({
-            from: `"AttendEase" <${fromEmail}>`,
+            from: `"gradtwin" <${fromEmail}>`,
             to: input.studentEmail,
             subject: `Absence Notification for ${input.date}`,
             text, // plain text
