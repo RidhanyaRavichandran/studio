@@ -2,16 +2,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { UserX, Loader2, FileSpreadsheet, User, Send, Mail } from "lucide-react";
+import { UserX, Loader2, FileSpreadsheet, Send, Mail } from "lucide-react";
 import { format } from "date-fns";
-import type { Student, ScannedStudent, Batch } from "@/lib/types";
+import type { Student, AttendanceStatus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import AttendanceTable from "./attendance-table";
 import StudentSummaryDialog from "./student-summary-dialog";
 import { handleMarkAbsentees } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Input } from "./ui/input";
 import * as XLSX from "xlsx";
 import {
   Select,
@@ -22,19 +20,18 @@ import {
 } from "@/components/ui/select";
 import { Label } from "./ui/label";
 import { useStudentData } from "@/context/student-data-context";
-
+import StudentAttendanceList from "./student-attendance-list";
 
 export default function AttendanceTracker() {
   const { batches } = useStudentData();
-  const [scannedStudents, setScannedStudents] = useState<ScannedStudent[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isNotifying, setIsNotifying] = useState(false);
-  const [manualStudentId, setManualStudentId] = useState("");
   const { toast } = useToast();
   const [selectedBatchId, setSelectedBatchId] = useState<string>(batches[0]?.id || "");
   const [currentDate, setCurrentDate] = useState("");
+  const [attendance, setAttendance] = useState<Record<string, AttendanceStatus>>({});
 
   useEffect(() => {
     setCurrentDate(format(new Date(), "EEEE, MMMM do, yyyy"));
@@ -43,78 +40,54 @@ export default function AttendanceTracker() {
   const selectedBatch = batches.find(b => b.id === selectedBatchId);
   const studentsInBatch = selectedBatch ? selectedBatch.students : [];
 
+  useEffect(() => {
+    const newAttendance: Record<string, AttendanceStatus> = {};
+    studentsInBatch.forEach(student => {
+        newAttendance[student.id] = 'Unmarked';
+    });
+    setAttendance(newAttendance);
+  }, [selectedBatchId, batches]);
+
   const handleBatchChange = (batchId: string) => {
     setSelectedBatchId(batchId);
-    setScannedStudents([]); // Reset scanned students when batch changes
   };
 
-  const handleMarkPresent = (studentId: string | undefined) => {
-    if (!studentId) {
-      toast({
-        variant: "destructive",
-        title: "Scan Failed",
-        description: "Could not identify a valid student.",
-      });
-      return;
-    }
-    
-    const student = studentsInBatch.find((s) => s.id === studentId);
-    if (student) {
-      if (!scannedStudents.some((ss) => ss.id === student.id)) {
-        setScannedStudents((prev) => [
-          { ...student, scanTime: new Date() },
-          ...prev,
-        ]);
-        toast({
-          title: "Student Marked Present",
-          description: `${student.name} has been marked as present.`,
-        });
-      } else {
-        toast({
-            variant: "default",
-            title: "Already Present",
-            description: `${student.name} has already been marked present.`,
-        });
-      }
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Invalid Student ID",
-        description: `This ID does not belong to a student in ${selectedBatch?.name || 'this batch'}.`,
-      });
-    }
-  };
-  
-  const handleManualEntry = () => {
-    if (!manualStudentId.trim()) {
-        toast({
-            variant: "destructive",
-            title: "Invalid Input",
-            description: "Please enter a student ID.",
-        });
-        return;
-    }
-    handleMarkPresent(manualStudentId.trim().toUpperCase());
-    setManualStudentId("");
-  };
-
+  const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
+    setAttendance(prev => ({
+        ...prev,
+        [studentId]: status
+    }));
+  }
 
   const handleRowClick = (student: Student) => {
     setSelectedStudent(student);
     setIsDialogOpen(true);
   };
-
-  const getAbsentStudents = () => {
-    if (!selectedBatch) return [];
-    const presentIds = new Set(scannedStudents.map(s => s.id));
-    return studentsInBatch.filter(student => !presentIds.has(student.id));
-  };
   
+  const getAbsentStudents = () => {
+    return studentsInBatch.filter(student => attendance[student.id] === 'Absent');
+  }
+
+  const getPresentStudents = () => {
+    return studentsInBatch.filter(student => attendance[student.id] === 'Present');
+  }
+
   const handleSubmitAttendance = async () => {
     const absentStudents = getAbsentStudents();
     setIsSubmitting(true);
+    
+    const unmarkedStudents = studentsInBatch.filter(student => attendance[student.id] === 'Unmarked');
+    if (unmarkedStudents.length > 0) {
+        toast({
+            variant: "destructive",
+            title: "Incomplete Attendance",
+            description: `Please mark attendance for all ${unmarkedStudents.length} remaining intern(s).`
+        });
+        setIsSubmitting(false);
+        return;
+    }
 
-    if (absentStudents.length === 0 && scannedStudents.length > 0) {
+    if (absentStudents.length === 0 && getPresentStudents().length > 0) {
         toast({
             title: "All students are present!",
             description: "No absentees to mark."
@@ -147,7 +120,7 @@ export default function AttendanceTracker() {
      if (absentStudents.length === 0) {
         toast({
             title: "No one is absent",
-            description: "All interns are present today."
+            description: "All interns are present today or unmarked."
         });
         setIsNotifying(false);
         return;
@@ -175,17 +148,14 @@ export default function AttendanceTracker() {
   const handleExportToExcel = () => {
     if (!selectedBatch) return;
 
-    const presentStudentMap = new Map(scannedStudents.map(s => [s.id, s]));
-    
     const reportData = studentsInBatch.map(student => {
-      const presentStudent = presentStudentMap.get(student.id);
+      const status = attendance[student.id];
       return {
         'Student ID': student.id,
         'Student Name': student.name,
         'Email': student.email,
         'Phone': student.phone,
-        'Status': presentStudent ? 'Present' : 'Absent',
-        'Scan Time': presentStudent ? format(presentStudent.scanTime, 'p') : 'N/A',
+        'Status': status === 'Unmarked' ? 'Absent' : status, // Treat unmarked as absent for export
       };
     });
 
@@ -193,14 +163,12 @@ export default function AttendanceTracker() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance');
     
-    // Set column widths
     worksheet['!cols'] = [
         { wch: 15 }, // Student ID
         { wch: 25 }, // Student Name
         { wch: 30 }, // Email
         { wch: 15 }, // Phone
         { wch: 10 }, // Status
-        { wch: 15 }, // Scan Time
     ];
 
     const today = format(new Date(), 'yyyy-MM-dd');
@@ -211,8 +179,9 @@ export default function AttendanceTracker() {
         description: "The daily attendance report has been downloaded."
     })
   };
-
-  const absentCount = studentsInBatch.length - scannedStudents.length;
+  
+  const absentCount = getAbsentStudents().length;
+  const presentCount = getPresentStudents().length;
 
   return (
     <>
@@ -231,49 +200,31 @@ export default function AttendanceTracker() {
             </div>
           </CardHeader>
           <CardContent className="grid gap-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                    <Label htmlFor="batch-select">Select Batch</Label>
-                    <Select onValueChange={handleBatchChange} defaultValue={selectedBatchId} disabled={batches.length === 0}>
-                        <SelectTrigger id="batch-select">
-                            <SelectValue placeholder="Select a batch" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {batches.map((batch) => (
-                            <SelectItem key={batch.id} value={batch.id}>
-                                {batch.name}
-                            </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-                 <div className="grid gap-2">
-                    <Label htmlFor="manual-entry">Manual Student Entry</Label>
-                    <div className="flex w-full items-center space-x-2">
-                        <Input
-                            id="manual-entry"
-                            type="text"
-                            placeholder="Enter Student ID (e.g., S001)"
-                            value={manualStudentId}
-                            onChange={(e) => setManualStudentId(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleManualEntry()}
-                             disabled={!selectedBatchId}
-                        />
-                        <Button onClick={handleManualEntry}  disabled={!selectedBatchId} className="button-interactive">
-                            <User className="mr-2"/>
-                            Mark Present
-                        </Button>
-                    </div>
-                 </div>
+             <div className="grid gap-2 md:w-1/2">
+                <Label htmlFor="batch-select">Select Batch</Label>
+                <Select onValueChange={handleBatchChange} defaultValue={selectedBatchId} disabled={batches.length === 0}>
+                    <SelectTrigger id="batch-select">
+                        <SelectValue placeholder="Select a batch" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {batches.map((batch) => (
+                        <SelectItem key={batch.id} value={batch.id}>
+                            {batch.name}
+                        </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
            
             {selectedBatchId ? (
                  <div className="w-full">
                     <h3 className="mb-4 text-lg font-medium">
-                        Present Students for {selectedBatch?.name} ({scannedStudents.length}/{studentsInBatch.length})
+                        Mark Attendance for {selectedBatch?.name} (Present: {presentCount} | Absent: {absentCount})
                     </h3>
-                    <AttendanceTable
-                        scannedStudents={scannedStudents}
+                    <StudentAttendanceList
+                        students={studentsInBatch}
+                        attendance={attendance}
+                        onStatusChange={handleStatusChange}
                         onRowClick={handleRowClick}
                     />
                     <div className="mt-6 flex items-center justify-end gap-4">

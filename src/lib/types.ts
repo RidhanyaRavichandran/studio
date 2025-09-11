@@ -14,3 +14,5 @@ export interface Batch {
   name: string;
   students: Student[];
 }
+
+export type AttendanceStatus = 'Present' | 'Absent' | 'Unmarked';
