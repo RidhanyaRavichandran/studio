@@ -29,6 +29,7 @@ import {
   DialogTrigger,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -736,7 +737,7 @@ export default function InternManagement() {
                     <Input
                     id="editStudentPhone"
                     value={editingStudent.phone}
-                    onChange={(e) => setEditingStudent({...editingStudent, phone: e.target.value})}
+                    onChange={(e) => setEditingStudent({...editing-g, phone: e.target.value})}
                     className="col-span-3"
                     type="tel"
                     />
@@ -802,3 +803,6 @@ export default function InternManagement() {
 
     
 
+
+
+    
