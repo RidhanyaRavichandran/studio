@@ -3,8 +3,9 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { BookMarked, LayoutDashboard, Users, FileText, UserCircle } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, UserCircle } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -46,9 +47,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-r from-primary to-accent text-primary-foreground">
-              <BookMarked className="h-5 w-5" />
-            </div>
+            <Image src="https://image2url.com/images/1757588048201-9bb4680a-5af0-4df4-993a-849462c01d88.webp" alt="GradTwin Logo" width={32} height={32} />
             <span className="text-lg font-semibold text-gradient">GradTwin</span>
           </div>
         </SidebarHeader>

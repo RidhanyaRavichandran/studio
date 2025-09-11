@@ -2,13 +2,14 @@
 "use client";
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
-import { BookMarked, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -35,9 +36,7 @@ export default function RegisterPage() {
             <Card className="w-full max-w-sm card-interactive">
                 <CardHeader className="text-center">
                      <div className="flex justify-center items-center gap-2 mb-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-r from-primary to-accent text-primary-foreground">
-                            <BookMarked className="h-6 w-6" />
-                        </div>
+                        <Image src="https://image2url.com/images/1757588048201-9bb4680a-5af0-4df4-993a-849462c01d88.webp" alt="GradTwin Logo" width={40} height={40} />
                         <span className="text-2xl font-bold text-gradient">GradTwin</span>
                     </div>
                     <CardTitle>Create an Account</CardTitle>
