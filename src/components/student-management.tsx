@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useStudentData } from '@/context/student-data-context';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Upload, Edit, Trash2 } from 'lucide-react';
+import { Plus, Upload, Edit, Trash2, Rows, Columns } from 'lucide-react';
 import type { Student, Batch } from '@/lib/types';
 import * as XLSX from 'xlsx';
 
@@ -20,6 +20,7 @@ export default function StudentManagement() {
   const { batches, setBatches } = useStudentData();
   const { toast } = useToast();
 
+  const [openBatches, setOpenBatches] = useState<string[]>([]);
   const [isAddBatchOpen, setIsAddBatchOpen] = useState(false);
   const [isEditBatchOpen, setIsEditBatchOpen] = useState(false);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
@@ -31,6 +32,20 @@ export default function StudentManagement() {
   const [newBatchName, setNewBatchName] = useState('');
   const [newStudentData, setNewStudentData] = useState({ id: '', name: '', email: '', phone: '' });
   const [selectedBatchForImport, setSelectedBatchForImport] = useState<string>('');
+
+  useEffect(() => {
+    if (batches.length > 0) {
+      setOpenBatches([batches[0].id]);
+    }
+  }, []);
+
+  const handleToggleAll = (action: 'open' | 'close') => {
+    if (action === 'open') {
+      setOpenBatches(batches.map(b => b.id));
+    } else {
+      setOpenBatches([]);
+    }
+  };
 
   const handleAddBatch = () => {
     if (!newBatchName.trim()) {
@@ -139,6 +154,14 @@ export default function StudentManagement() {
                 <CardDescription>Add, edit, or remove batches and students.</CardDescription>
             </div>
             <div className="flex gap-2">
+                 <Button variant="outline" size="sm" onClick={() => handleToggleAll('open')} disabled={batches.length === 0}>
+                    <Rows />
+                    Open All
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => handleToggleAll('close')} disabled={batches.length === 0}>
+                    <Columns />
+                    Close All
+                </Button>
                 <Dialog open={isAddBatchOpen} onOpenChange={setIsAddBatchOpen}>
                     <DialogTrigger asChild>
                         <Button className="button-interactive"><Plus /> Add Batch</Button>
@@ -184,7 +207,7 @@ export default function StudentManagement() {
         </div>
       </CardHeader>
       <CardContent>
-        <Accordion type="single" collapsible className="w-full" defaultValue={batches.length > 0 ? batches[0].id : ''}>
+        <Accordion type="multiple" className="w-full" value={openBatches} onValueChange={setOpenBatches}>
           {batches.map(batch => (
             <AccordionItem value={batch.id} key={batch.id}>
               <AccordionTrigger>
