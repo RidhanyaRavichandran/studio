@@ -334,177 +334,179 @@ export default function InternManagement() {
     <>
       <div className="grid grid-cols-1 gap-6">
         <Card className="card-interactive">
-          <CardHeader className="pb-4">
-            <CardTitle>Intern Management</CardTitle>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <CardTitle>Intern Management</CardTitle>
+              <div className="flex gap-2">
+                <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
+                      <Upload /> Import from Excel
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Import Interns from Excel</DialogTitle>
+                      <DialogDescription>
+                          Select a batch and upload an Excel file (.xlsx, .csv) with intern data. The file must contain columns: ID, Name, Email, Phone.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="import-batch" className="text-right">
+                              Batch
+                          </Label>
+                          <Select onValueChange={setImportBatchId} defaultValue={importBatchId || ""}>
+                              <SelectTrigger id="import-batch" className="col-span-3">
+                                  <SelectValue placeholder="Select a batch to import into" />
+                              </SelectTrigger>
+                              <SelectContent>
+                              {batches.map((batch) => (
+                                  <SelectItem key={batch.id} value={batch.id}>
+                                  {batch.name}
+                                  </SelectItem>
+                              ))}
+                              </SelectContent>
+                          </Select>
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="import-file" className="text-right">
+                              File
+                          </Label>
+                          <Input
+                              id="import-file"
+                              type="file"
+                              accept=".xlsx, .csv"
+                              ref={importFileInputRef}
+                              onChange={handleFileImport}
+                              className="col-span-3"
+                              disabled={!importBatchId}
+                          />
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="button-interactive">
+                      <PlusCircle /> Add Batch
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add New Batch</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="batchName" className="text-right">
+                          Batch Name
+                        </Label>
+                        <Input
+                          id="batchName"
+                          value={newBatchName}
+                          onChange={(e) => setNewBatchName(e.target.value)}
+                          className="col-span-3"
+                          placeholder="e.g., Batch C - Morning"
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button onClick={handleAddBatch} className="button-interactive">Add Batch</Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
+                      <UserPlus /> Add Intern
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add New Intern</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="studentId" className="text-right">
+                          Intern ID
+                        </Label>
+                        <Input
+                          id="studentId"
+                          value={newStudentId}
+                          onChange={(e) => setNewStudentId(e.target.value)}
+                          className="col-span-3"
+                          placeholder="e.g., S016"
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="studentName" className="text-right">
+                          Intern Name
+                        </Label>
+                        <Input
+                          id="studentName"
+                          value={newStudentName}
+                          onChange={(e) => setNewStudentName(e.target.value)}
+                          className="col-span-3"
+                          placeholder="e.g., John Doe"
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="studentEmail" className="text-right">
+                          Email
+                        </Label>
+                        <Input
+                          id="studentEmail"
+                          value={newStudentEmail}
+                          onChange={(e) => setNewStudentEmail(e.target.value)}
+                          className="col-span-3"
+                          type="email"
+                          placeholder="e.g., john.doe@example.com"
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="studentPhone" className="text-right">
+                          Phone
+                        </Label>
+                        <Input
+                          id="studentPhone"
+                          value={newStudentPhone}
+                          onChange={(e) => setNewStudentPhone(e.target.value)}
+                          className="col-span-3"
+                          type="tel"
+                          placeholder="e.g., 555-1234"
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="batch" className="text-right">
+                          Batch
+                        </Label>
+                        <Select onValueChange={setSelectedBatch} defaultValue={selectedBatch}>
+                          <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select a batch" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {batches.map((batch) => (
+                              <SelectItem key={batch.id} value={batch.id}>
+                                {batch.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button onClick={handleAddStudent} className="button-interactive">Add Intern</Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-2 my-4">
-               <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
-                    <Upload /> Import from Excel
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Import Interns from Excel</DialogTitle>
-                    <DialogDescription>
-                        Select a batch and upload an Excel file (.xlsx, .csv) with intern data. The file must contain columns: ID, Name, Email, Phone.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="import-batch" className="text-right">
-                            Batch
-                        </Label>
-                        <Select onValueChange={setImportBatchId} defaultValue={importBatchId || ""}>
-                            <SelectTrigger id="import-batch" className="col-span-3">
-                                <SelectValue placeholder="Select a batch to import into" />
-                            </SelectTrigger>
-                            <SelectContent>
-                            {batches.map((batch) => (
-                                <SelectItem key={batch.id} value={batch.id}>
-                                {batch.name}
-                                </SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="import-file" className="text-right">
-                            File
-                        </Label>
-                         <Input
-                            id="import-file"
-                            type="file"
-                            accept=".xlsx, .csv"
-                            ref={importFileInputRef}
-                            onChange={handleFileImport}
-                            className="col-span-3"
-                            disabled={!importBatchId}
-                        />
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="button-interactive">
-                    <PlusCircle /> Add Batch
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add New Batch</DialogTitle>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="batchName" className="text-right">
-                        Batch Name
-                      </Label>
-                      <Input
-                        id="batchName"
-                        value={newBatchName}
-                        onChange={(e) => setNewBatchName(e.target.value)}
-                        className="col-span-3"
-                        placeholder="e.g., Batch C - Morning"
-                      />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button onClick={handleAddBatch} className="button-interactive">Add Batch</Button>
-                    </DialogClose>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
-                    <UserPlus /> Add Intern
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add New Intern</DialogTitle>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="studentId" className="text-right">
-                        Intern ID
-                      </Label>
-                      <Input
-                        id="studentId"
-                        value={newStudentId}
-                        onChange={(e) => setNewStudentId(e.target.value)}
-                        className="col-span-3"
-                        placeholder="e.g., S016"
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="studentName" className="text-right">
-                        Intern Name
-                      </Label>
-                      <Input
-                        id="studentName"
-                        value={newStudentName}
-                        onChange={(e) => setNewStudentName(e.target.value)}
-                        className="col-span-3"
-                        placeholder="e.g., John Doe"
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="studentEmail" className="text-right">
-                        Email
-                      </Label>
-                      <Input
-                        id="studentEmail"
-                        value={newStudentEmail}
-                        onChange={(e) => setNewStudentEmail(e.target.value)}
-                        className="col-span-3"
-                        type="email"
-                        placeholder="e.g., john.doe@example.com"
-                      />
-                    </div>
-                     <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="studentPhone" className="text-right">
-                        Phone
-                      </Label>
-                      <Input
-                        id="studentPhone"
-                        value={newStudentPhone}
-                        onChange={(e) => setNewStudentPhone(e.target.value)}
-                        className="col-span-3"
-                        type="tel"
-                        placeholder="e.g., 555-1234"
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="batch" className="text-right">
-                        Batch
-                      </Label>
-                      <Select onValueChange={setSelectedBatch} defaultValue={selectedBatch}>
-                        <SelectTrigger className="col-span-3">
-                          <SelectValue placeholder="Select a batch" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {batches.map((batch) => (
-                            <SelectItem key={batch.id} value={batch.id}>
-                              {batch.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button onClick={handleAddStudent} className="button-interactive">Add Intern</Button>
-                    </DialogClose>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
             {batches.length > 0 ? (
               <Accordion
                 type="single"
