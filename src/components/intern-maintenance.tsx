@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -509,7 +508,7 @@ export default function InternMaintenance() {
               <Accordion
                 type="single"
                 collapsible
-                defaultValue={batches[0]?.id}
+                defaultValue=""
               >
                 {batches.map((batch) => (
                   <AccordionItem value={batch.id} key={batch.id}>
@@ -725,3 +724,5 @@ export default function InternMaintenance() {
         </AlertDialog>
     </>
   );
+
+    
