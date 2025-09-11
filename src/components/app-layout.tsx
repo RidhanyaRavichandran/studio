@@ -62,14 +62,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/intern'}>
-                <Link href="/intern">
-                  <Users />
-                  Intern
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/reports'}>
                 <Link href="/reports">
                   <FileText />

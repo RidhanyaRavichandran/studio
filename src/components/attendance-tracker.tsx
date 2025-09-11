@@ -246,7 +246,7 @@ export default function AttendanceTracker() {
               </div>
             ) : (
               <div className="flex items-center justify-center h-40 rounded-lg border border-dashed text-muted-foreground">
-                <p>No batches found. Please add a batch in the Intern Maintenance page.</p>
+                <p>No student data found. Please contact an administrator.</p>
               </div>
             )}
           </CardContent>
