@@ -334,11 +334,11 @@ export default function InternManagement() {
     <>
       <div className="grid grid-cols-1 gap-6">
         <Card className="card-interactive">
-          <CardHeader>
+          <CardHeader className="pb-2">
             <CardTitle>Intern Management</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-2 mb-6">
+            <div className="flex gap-2 my-4">
                <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
@@ -728,3 +728,6 @@ export default function InternManagement() {
 
     
 
+
+
+    
