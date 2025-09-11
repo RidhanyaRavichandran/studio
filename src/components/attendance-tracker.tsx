@@ -29,24 +29,29 @@ export default function AttendanceTracker() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isNotifying, setIsNotifying] = useState(false);
   const { toast } = useToast();
-  const [selectedBatchId, setSelectedBatchId] = useState<string>(batches[0]?.id || "");
+  const [selectedBatchId, setSelectedBatchId] = useState<string>("");
   const [currentDate, setCurrentDate] = useState("");
   const [attendance, setAttendance] = useState<Record<string, AttendanceStatus>>({});
 
   useEffect(() => {
     setCurrentDate(format(new Date(), "EEEE, MMMM do, yyyy"));
-  }, []);
+    if (batches.length > 0 && !selectedBatchId) {
+      setSelectedBatchId(batches[0].id);
+    }
+  }, [batches, selectedBatchId]);
 
   const selectedBatch = batches.find(b => b.id === selectedBatchId);
   const studentsInBatch = selectedBatch ? selectedBatch.students : [];
 
   useEffect(() => {
     const newAttendance: Record<string, AttendanceStatus> = {};
-    studentsInBatch.forEach(student => {
-        newAttendance[student.id] = 'Unmarked';
-    });
+    if (selectedBatch) {
+        studentsInBatch.forEach(student => {
+            newAttendance[student.id] = 'Unmarked';
+        });
+    }
     setAttendance(newAttendance);
-  }, [selectedBatchId, batches, studentsInBatch]);
+  }, [selectedBatchId, selectedBatch, studentsInBatch]);
 
   const handleBatchChange = (batchId: string) => {
     setSelectedBatchId(batchId);

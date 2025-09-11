@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { addDays, format } from "date-fns";
 import * as XLSX from "xlsx";
 import { Calendar as CalendarIcon, Download, Loader2 } from "lucide-react";
@@ -36,13 +36,19 @@ import { useStudentData } from "@/context/student-data-context";
 
 export default function ReportGenerator() {
   const { batches } = useStudentData();
-  const [selectedBatch, setSelectedBatch] = useState<string | null>(null);
+  const [selectedBatch, setSelectedBatch] = useState<string>("");
   const [date, setDate] = useState<DateRange | undefined>({
     from: new Date(),
     to: addDays(new Date(), 89), // Approx 3 months
   });
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (batches.length > 0 && !selectedBatch) {
+      setSelectedBatch(batches[0].id);
+    }
+  }, [batches, selectedBatch]);
 
   const generateReport = async () => {
     if (!selectedBatch) {
@@ -141,7 +147,7 @@ export default function ReportGenerator() {
         <div className="grid gap-4 md:grid-cols-2">
             <div className="grid gap-2">
                  <Label htmlFor="batch-select">Batch</Label>
-                <Select onValueChange={setSelectedBatch} value={selectedBatch || ''}>
+                <Select onValueChange={setSelectedBatch} value={selectedBatch}>
                 <SelectTrigger id="batch-select">
                     <SelectValue placeholder="Select a batch" />
                 </SelectTrigger>
