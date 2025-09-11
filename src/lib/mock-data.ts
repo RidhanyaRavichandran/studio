@@ -1,10 +1,10 @@
-import type { Student, Batch } from "@/lib/types";
+import type { Intern, Batch } from "@/lib/types";
 
-export const STUDENTS_DATA: Batch[] = [
+export const INTERNS_DATA: Batch[] = [
   {
     id: "B01",
     name: "Batch A - Computer Science",
-    students: [
+    interns: [
       { id: "S001", name: "Liam Johnson", email: "liam.johnson@example.com", phone: "555-0101" },
       { id: "S002", name: "Olivia Smith", email: "olivia.smith@example.com", phone: "555-0102" },
       { id: "S003", name: "Noah Williams", email: "noah.williams@example.com", phone: "555-0103" },
@@ -15,7 +15,7 @@ export const STUDENTS_DATA: Batch[] = [
   {
     id: "B02",
     name: "Batch B - Electrical Engineering",
-    students: [
+    interns: [
       { id: "S006", name: "Ava Garcia", email: "ava.garcia@example.com", phone: "555-0106" },
       { id: "S007", name: "Elijah Miller", email: "elijah.miller@example.com", phone: "555-0107" },
       { id: "S008", name: "Charlotte Davis", email: "charlotte.davis@example.com", phone: "555-0108" },
@@ -26,7 +26,7 @@ export const STUDENTS_DATA: Batch[] = [
     {
     id: "B03",
     name: "Batch C - Mechanical Engineering",
-    students: [
+    interns: [
       { id: "S011", name: "Benjamin Hernandez", email: "benjamin.hernandez@example.com", phone: "555-0111" },
       { id: "S012", name: "Isabella Lopez", email: "isabella.lopez@example.com", phone: "555-0112" },
       { id: "S013", name: "Lucas Gonzalez", email: "lucas.gonzalez@example.com", phone: "555-0113" },
@@ -37,5 +37,5 @@ export const STUDENTS_DATA: Batch[] = [
 ];
 
 
-export const STUDENTS: Student[] = STUDENTS_DATA.flatMap(batch => batch.students);
-export const ALL_STUDENT_IDS = STUDENTS.map(s => s.id);
+export const INTERNS: Intern[] = INTERNS_DATA.flatMap(batch => batch.interns);
+export const ALL_INTERN_IDS = INTERNS.map(s => s.id);

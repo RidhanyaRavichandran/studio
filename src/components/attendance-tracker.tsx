@@ -15,16 +15,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { useStudentData } from "@/context/student-data-context";
+import { useInternData } from "@/context/intern-data-context";
 import { handleMarkAbsentees } from "@/app/actions";
-import type { Student, Batch, AttendanceStatus } from "@/lib/types";
-import StudentAttendanceList from "./student-attendance-list";
-import StudentSummaryDialog from "./student-summary-dialog";
+import type { Intern, Batch, AttendanceStatus } from "@/lib/types";
+import InternAttendanceList from "./intern-attendance-list";
+import InternSummaryDialog from "./intern-summary-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 
 export default function AttendanceTracker() {
-  const { batches } = useStudentData();
+  const { batches } = useInternData();
   const { toast } = useToast();
   const [currentDate, setCurrentDate] = useState("");
   const [selectedBatchId, setSelectedBatchId] = useState<string>("");
@@ -33,7 +33,7 @@ export default function AttendanceTracker() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isNotifying, setIsNotifying] = useState(false);
 
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [selectedIntern, setSelectedIntern] = useState<Intern | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   
   useEffect(() => {
@@ -48,8 +48,8 @@ export default function AttendanceTracker() {
   useEffect(() => {
     if (selectedBatch) {
       const initialAttendance: Record<string, AttendanceStatus> = {};
-      selectedBatch.students.forEach(student => {
-        initialAttendance[student.id] = 'Unmarked';
+      selectedBatch.interns.forEach(intern => {
+        initialAttendance[intern.id] = 'Unmarked';
       });
       setAttendance(initialAttendance);
     }
@@ -58,13 +58,13 @@ export default function AttendanceTracker() {
   const handleExportToExcel = () => {
     if (!selectedBatch) return;
 
-    const reportData = selectedBatch.students.map(student => {
+    const reportData = selectedBatch.interns.map(intern => {
       return {
-        'Student ID': student.id,
-        'Student Name': student.name,
-        'Email': student.email,
-        'Phone': student.phone,
-        'Status': attendance[student.id] || 'Unmarked',
+        'Intern ID': intern.id,
+        'Intern Name': intern.name,
+        'Email': intern.email,
+        'Phone': intern.phone,
+        'Status': attendance[intern.id] || 'Unmarked',
       };
     });
     
@@ -73,8 +73,8 @@ export default function AttendanceTracker() {
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance');
     
     worksheet['!cols'] = [
-        { wch: 15 }, // Student ID
-        { wch: 25 }, // Student Name
+        { wch: 15 }, // Intern ID
+        { wch: 25 }, // Intern Name
         { wch: 30 }, // Email
         { wch: 15 }, // Phone
         { wch: 10 }, // Status
@@ -89,48 +89,48 @@ export default function AttendanceTracker() {
     })
   };
   
-  const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
+  const handleStatusChange = (internId: string, status: AttendanceStatus) => {
     setAttendance(prev => ({
         ...prev,
-        [studentId]: status
+        [internId]: status
     }));
   };
 
-  const handleRowClick = (student: Student) => {
-    setSelectedStudent(student);
+  const handleRowClick = (intern: Intern) => {
+    setSelectedIntern(intern);
     setIsDialogOpen(true);
   };
   
-  const getAbsentStudents = () => {
+  const getAbsentInterns = () => {
     if (!selectedBatch) return [];
-    return selectedBatch.students.filter(student => attendance[student.id] === 'Absent');
+    return selectedBatch.interns.filter(intern => attendance[intern.id] === 'Absent');
   };
 
-  const getPresentStudents = () => {
+  const getPresentInterns = () => {
     if (!selectedBatch) return [];
-    return selectedBatch.students.filter(student => attendance[student.id] === 'Present');
+    return selectedBatch.interns.filter(intern => attendance[intern.id] === 'Present');
   };
 
   const handleSubmitAttendance = async () => {
     if (!selectedBatch) return;
 
-    const absentStudents = getAbsentStudents();
+    const absentInterns = getAbsentInterns();
     setIsSubmitting(true);
     
-    const unmarkedStudents = selectedBatch.students.filter(student => attendance[student.id] === 'Unmarked');
-    if (unmarkedStudents.length > 0) {
+    const unmarkedInterns = selectedBatch.interns.filter(intern => attendance[intern.id] === 'Unmarked');
+    if (unmarkedInterns.length > 0) {
         toast({
             variant: "destructive",
             title: "Incomplete Attendance",
-            description: `Please mark attendance for all ${unmarkedStudents.length} remaining student(s).`
+            description: `Please mark attendance for all ${unmarkedInterns.length} remaining intern(s).`
         });
         setIsSubmitting(false);
         return;
     }
 
-    if (absentStudents.length === 0 && getPresentStudents().length > 0) {
+    if (absentInterns.length === 0 && getPresentInterns().length > 0) {
         toast({
-            title: "All students are present!",
+            title: "All interns are present!",
             description: "No absentees to mark."
         });
         setIsSubmitting(false);
@@ -138,7 +138,7 @@ export default function AttendanceTracker() {
     }
 
     const today = new Date().toISOString().split('T')[0];
-    const result = await handleMarkAbsentees({ absentStudents, date: today, sendEmail: false });
+    const result = await handleMarkAbsentees({ absentInterns, date: today, sendEmail: false });
     
     if (result.error) {
         toast({
@@ -156,19 +156,19 @@ export default function AttendanceTracker() {
   };
 
   const handleNotifyAbsentees = async () => {
-    const absentStudents = getAbsentStudents();
+    const absentInterns = getAbsentInterns();
     setIsNotifying(true);
-     if (absentStudents.length === 0) {
+     if (absentInterns.length === 0) {
         toast({
             title: "No one is absent",
-            description: "All students are present today or unmarked."
+            description: "All interns are present today or unmarked."
         });
         setIsNotifying(false);
         return;
     }
 
     const today = new Date().toISOString().split('T')[0];
-    const result = await handleMarkAbsentees({ absentStudents, date: today, sendEmail: true, notificationOnly: true });
+    const result = await handleMarkAbsentees({ absentInterns, date: today, sendEmail: true, notificationOnly: true });
 
     if (result.error) {
         toast({
@@ -185,8 +185,8 @@ export default function AttendanceTracker() {
     setIsNotifying(false);
   };
 
-  const absentCount = getAbsentStudents().length;
-  const presentCount = getPresentStudents().length;
+  const absentCount = getAbsentInterns().length;
+  const presentCount = getPresentInterns().length;
 
   return (
     <>
@@ -225,8 +225,8 @@ export default function AttendanceTracker() {
                     <h3 className="mb-4 text-lg font-medium">
                         Mark Attendance (Present: {presentCount} | Absent: {absentCount})
                     </h3>
-                    <StudentAttendanceList
-                        students={selectedBatch.students}
+                    <InternAttendanceList
+                        interns={selectedBatch.interns}
                         attendance={attendance}
                         onStatusChange={handleStatusChange}
                         onRowClick={handleRowClick}
@@ -246,15 +246,15 @@ export default function AttendanceTracker() {
               </div>
             ) : (
               <div className="flex items-center justify-center h-40 rounded-lg border border-dashed text-muted-foreground">
-                <p>No student data found. Go to the Students page to add batches and students.</p>
+                <p>No intern data found. Go to the Interns page to add batches and interns.</p>
               </div>
             )}
           </CardContent>
         </Card>
       </div>
-      {selectedStudent && (
-        <StudentSummaryDialog
-          student={selectedStudent}
+      {selectedIntern && (
+        <InternSummaryDialog
+          intern={selectedIntern}
           isOpen={isDialogOpen}
           setIsOpen={setIsDialogOpen}
         />

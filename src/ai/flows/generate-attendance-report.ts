@@ -2,27 +2,27 @@
 'use server';
 
 /**
- * @fileOverview This file defines a Genkit flow for generating a student attendance report.
+ * @fileOverview This file defines a Genkit flow for generating a intern attendance report.
  *
- * - generateAttendanceReport - A function that generates a mock attendance report for a batch of students over a date range.
+ * - generateAttendanceReport - A function that generates a mock attendance report for a batch of interns over a date range.
  * - GenerateAttendanceReportInput - The input type for the generateAttendanceReport function.
  * - GenerateAttendanceReportOutput - The output type for the generateAttendanceReport function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { STUDENTS_DATA } from '@/lib/mock-data';
+import { INTERNS_DATA } from '@/lib/mock-data';
 
 const GenerateAttendanceReportInputSchema = z.object({
-  batchId: z.string().describe('The ID of the student batch.'),
+  batchId: z.string().describe('The ID of the intern batch.'),
   startDate: z.string().describe('The start date for the report (YYYY-MM-DD).'),
   endDate: z.string().describe('The end date for the report (YYYY-MM-DD).'),
 });
 export type GenerateAttendanceReportInput = z.infer<typeof GenerateAttendanceReportInputSchema>;
 
 const ReportDataItemSchema = z.object({
-    'Student Name': z.string(),
-    'Student ID': z.string(),
+    'Intern Name': z.string(),
+    'Intern ID': z.string(),
     'Date': z.string(),
     'Status': z.enum(['Present', 'Absent']),
 });
@@ -41,13 +41,13 @@ const prompt = ai.definePrompt({
   name: 'generateAttendanceReportPrompt',
   input: { schema: GenerateAttendanceReportInputSchema },
   output: { schema: GenerateAttendanceReportOutputSchema },
-  prompt: `You are an AI assistant for a school's administrative system. Your task is to generate a mock attendance report for a batch of students over a specified date range.
+  prompt: `You are an AI assistant for a school's administrative system. Your task is to generate a mock attendance report for a batch of interns over a specified date range.
 
   Batch ID: {{{batchId}}}
   Start Date: {{{startDate}}}
   End Date: {{{endDate}}}
 
-  For each student in the batch, and for each day in the date range (excluding weekends), generate an attendance status ('Present' or 'Absent').
+  For each intern in the batch, and for each day in the date range (excluding weekends), generate an attendance status ('Present' or 'Absent').
 
   Return the data in the format specified by the output schema.
   `,
@@ -63,7 +63,7 @@ const generateAttendanceReportFlow = ai.defineFlow(
   async ({ batchId, startDate, endDate }) => {
     // This is a mock implementation. In a real-world scenario, you would fetch this data from a database.
     
-    const batch = STUDENTS_DATA.find(b => b.id === batchId);
+    const batch = INTERNS_DATA.find(b => b.id === batchId);
     if (!batch) {
       throw new Error("Batch not found");
     }
@@ -77,12 +77,12 @@ const generateAttendanceReportFlow = ai.defineFlow(
         const currentDate = new Date(d);
         const dayOfWeek = currentDate.getDay();
         if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Skip Sunday and Saturday
-            for (const student of batch.students) {
+            for (const intern of batch.interns) {
                 // Simulate random attendance
                 const status = Math.random() > 0.1 ? 'Present' : 'Absent'; // 90% present rate
                 reportData.push({
-                    'Student Name': student.name,
-                    'Student ID': student.id,
+                    'Intern Name': intern.name,
+                    'Intern ID': intern.id,
                     'Date': format(currentDate, 'yyyy-MM-dd'),
                     'Status': status,
                 });
@@ -103,4 +103,3 @@ function format(date: Date, formatString: string): string {
     const day = String(date.getDate()).padStart(2, '0');
     return formatString.replace('yyyy', year.toString()).replace('MM', month).replace('dd', day);
 }
-

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -6,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Sparkles } from "lucide-react";
 
-import type { Student } from "@/lib/types";
+import type { Intern } from "@/lib/types";
 import {
   Dialog,
   DialogContent,
@@ -29,8 +30,8 @@ import { handleGenerateSummary } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
-interface StudentSummaryDialogProps {
-  student: Student;
+interface InternSummaryDialogProps {
+  intern: Intern;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }
@@ -42,11 +43,11 @@ const formSchema = z.object({
   additionalNotes: z.string().optional(),
 });
 
-export default function StudentSummaryDialog({
-  student,
+export default function InternSummaryDialog({
+  intern,
   isOpen,
   setIsOpen,
-}: StudentSummaryDialogProps) {
+}: InternSummaryDialogProps) {
   const [summary, setSummary] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -64,8 +65,8 @@ export default function StudentSummaryDialog({
     setSummary(null);
 
     const result = await handleGenerateSummary({
-      studentName: student.name,
-      attendanceRecords: "The student was marked present today.",
+      internName: intern.name,
+      attendanceRecords: "The intern was marked present today.",
       ...values,
     });
 
@@ -96,9 +97,9 @@ export default function StudentSummaryDialog({
         <DialogHeader>
           <div className="flex items-center gap-4">
             <div>
-              <DialogTitle className="text-2xl">{student.name}</DialogTitle>
+              <DialogTitle className="text-2xl">{intern.name}</DialogTitle>
               <DialogDescription>
-                Generate an AI-powered summary for this student.
+                Generate an AI-powered summary for this intern.
               </DialogDescription>
             </div>
           </div>

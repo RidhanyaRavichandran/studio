@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from 'react';
-import { useStudentData } from '@/context/student-data-context';
+import { useInternData } from '@/context/intern-data-context';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,24 +13,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Upload, Edit, Trash2 } from 'lucide-react';
-import type { Student, Batch } from '@/lib/types';
+import type { Intern, Batch } from '@/lib/types';
 import * as XLSX from 'xlsx';
 
-export default function StudentManagement() {
-  const { batches, setBatches } = useStudentData();
+export default function InternManagement() {
+  const { batches, setBatches } = useInternData();
   const { toast } = useToast();
 
   const [openBatches, setOpenBatches] = useState<string[]>([]);
   const [isAddBatchOpen, setIsAddBatchOpen] = useState(false);
   const [isEditBatchOpen, setIsEditBatchOpen] = useState(false);
-  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
-  const [isEditStudentOpen, setIsEditStudentOpen] = useState(false);
+  const [isAddInternOpen, setIsAddInternOpen] = useState(false);
+  const [isEditInternOpen, setIsEditInternOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
 
   const [currentBatch, setCurrentBatch] = useState<Batch | null>(null);
-  const [currentStudent, setCurrentStudent] = useState<Student | null>(null);
+  const [currentIntern, setCurrentIntern] = useState<Intern | null>(null);
   const [newBatchName, setNewBatchName] = useState('');
-  const [newStudentData, setNewStudentData] = useState({ id: '', name: '', email: '', phone: '' });
+  const [newInternData, setNewInternData] = useState({ id: '', name: '', email: '', phone: '' });
   const [selectedBatchForImport, setSelectedBatchForImport] = useState<string>('');
 
   const handleToggleBatch = (batchId: string) => {
@@ -49,7 +49,7 @@ export default function StudentManagement() {
     const newBatch: Batch = {
       id: `B${String(batches.length + 1).padStart(2, '0')}`,
       name: newBatchName,
-      students: [],
+      interns: [],
     };
     setBatches(prev => [...prev, newBatch]);
     toast({ title: 'Success', description: `Batch "${newBatchName}" created.` });
@@ -74,36 +74,36 @@ export default function StudentManagement() {
     toast({ title: 'Success', description: 'Batch deleted.' });
   }
 
-  const handleAddStudent = () => {
+  const handleAddIntern = () => {
     if (!currentBatch) return;
-    if (!newStudentData.id || !newStudentData.name || !newStudentData.email) {
-         toast({ variant: 'destructive', title: 'Error', description: 'Student ID, Name, and Email are required.' });
+    if (!newInternData.id || !newInternData.name || !newInternData.email) {
+         toast({ variant: 'destructive', title: 'Error', description: 'Intern ID, Name, and Email are required.' });
          return;
     }
-    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, students: [...b.students, newStudentData] } : b));
-    toast({ title: 'Success', description: `Student "${newStudentData.name}" added to ${currentBatch.name}.` });
-    setIsAddStudentOpen(false);
+    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, interns: [...b.interns, newInternData] } : b));
+    toast({ title: 'Success', description: `Intern "${newInternData.name}" added to ${currentBatch.name}.` });
+    setIsAddInternOpen(false);
     setCurrentBatch(null);
-    setNewStudentData({ id: '', name: '', email: '', phone: '' });
+    setNewInternData({ id: '', name: '', email: '', phone: '' });
   }
 
-  const handleEditStudent = () => {
-    if (!currentBatch || !currentStudent) return;
-     if (!newStudentData.name || !newStudentData.email) {
-         toast({ variant: 'destructive', title: 'Error', description: 'Student Name and Email are required.' });
+  const handleEditIntern = () => {
+    if (!currentBatch || !currentIntern) return;
+     if (!newInternData.name || !newInternData.email) {
+         toast({ variant: 'destructive', title: 'Error', description: 'Intern Name and Email are required.' });
          return;
     }
-    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, students: b.students.map(s => s.id === currentStudent.id ? { ...s, ...newStudentData } : s) } : b));
-    toast({ title: 'Success', description: `Student "${newStudentData.name}" updated.` });
-    setIsEditStudentOpen(false);
+    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, interns: b.interns.map(s => s.id === currentIntern.id ? { ...s, ...newInternData } : s) } : b));
+    toast({ title: 'Success', description: `Intern "${newInternData.name}" updated.` });
+    setIsEditInternOpen(false);
     setCurrentBatch(null);
-    setCurrentStudent(null);
-    setNewStudentData({ id: '', name: '', email: '', phone: '' });
+    setCurrentIntern(null);
+    setNewInternData({ id: '', name: '', email: '', phone: '' });
   }
   
-  const handleDeleteStudent = (batchId: string, studentId: string) => {
-    setBatches(prev => prev.map(b => b.id === batchId ? { ...b, students: b.students.filter(s => s.id !== studentId) } : b));
-    toast({ title: 'Success', description: 'Student deleted.' });
+  const handleDeleteIntern = (batchId: string, internId: string) => {
+    setBatches(prev => prev.map(b => b.id === batchId ? { ...b, interns: b.interns.filter(s => s.id !== internId) } : b));
+    toast({ title: 'Success', description: 'Intern deleted.' });
   }
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -117,20 +117,20 @@ export default function StudentManagement() {
         const worksheet = workbook.Sheets[sheetName];
         const json: any[] = XLSX.utils.sheet_to_json(worksheet);
         
-        const newStudents: Student[] = json.map((row: any) => ({
-            id: String(row['Student ID'] || ''),
-            name: String(row['Student Name'] || ''),
+        const newInterns: Intern[] = json.map((row: any) => ({
+            id: String(row['Intern ID'] || ''),
+            name: String(row['Intern Name'] || ''),
             email: String(row['Email'] || ''),
             phone: String(row['Phone'] || '')
         })).filter(s => s.id && s.name && s.email);
 
-        if (newStudents.length > 0) {
-            setBatches(prev => prev.map(b => b.id === selectedBatchForImport ? {...b, students: [...b.students, ...newStudents]} : b));
-            toast({ title: 'Import Successful', description: `${newStudents.length} students imported to batch.` });
+        if (newInterns.length > 0) {
+            setBatches(prev => prev.map(b => b.id === selectedBatchForImport ? {...b, interns: [...b.interns, ...newInterns]} : b));
+            toast({ title: 'Import Successful', description: `${newInterns.length} interns imported to batch.` });
             setIsImportOpen(false);
             setSelectedBatchForImport('');
         } else {
-             toast({ variant: 'destructive', title: 'Import Failed', description: 'No valid student data found in the file. Make sure columns are named "Student ID", "Student Name", "Email", and "Phone".' });
+             toast({ variant: 'destructive', title: 'Import Failed', description: 'No valid intern data found in the file. Make sure columns are named "Intern ID", "Intern Name", "Email", and "Phone".' });
         }
       };
       reader.readAsArrayBuffer(file);
@@ -144,8 +144,8 @@ export default function StudentManagement() {
       <CardHeader>
         <div className="flex justify-between items-center">
             <div>
-                <CardTitle>Student Management</CardTitle>
-                <CardDescription>Add, edit, or remove batches and students.</CardDescription>
+                <CardTitle>Intern Management</CardTitle>
+                <CardDescription>Add, edit, or remove batches and interns.</CardDescription>
             </div>
             <div className="flex gap-2">
                 <Dialog open={isAddBatchOpen} onOpenChange={setIsAddBatchOpen}>
@@ -171,8 +171,8 @@ export default function StudentManagement() {
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Import Students from Excel</DialogTitle>
-                            <DialogDescription>Select a batch and an Excel file (.xlsx) to import students. The file must contain columns: 'Student ID', 'Student Name', 'Email', and 'Phone'.</DialogDescription>
+                            <DialogTitle>Import Interns from Excel</DialogTitle>
+                            <DialogDescription>Select a batch and an Excel file (.xlsx) to import interns. The file must contain columns: 'Intern ID', 'Intern Name', 'Email', and 'Phone'.</DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
                             <Label htmlFor="batch-select-import">Target Batch</Label>
@@ -198,35 +198,38 @@ export default function StudentManagement() {
             <AccordionItem value={batch.id} key={batch.id}>
               <div className="flex items-center w-full">
                   <AccordionTrigger className="flex-grow justify-start text-left">
-                      <span className="font-medium">{batch.name} ({batch.students.length} {batch.students.length === 1 ? 'student' : 'students'})</span>
+                      <div className="flex items-center gap-4">
+                        <span className="font-medium">{batch.name} ({batch.interns.length} {batch.interns.length === 1 ? 'intern' : 'interns'})</span>
+                      </div>
                   </AccordionTrigger>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleToggleBatch(batch.id);
-                    }}
-                    className="ml-auto"
-                  >
-                    {openBatches.includes(batch.id) ? 'Close' : 'Open'}
-                  </Button>
+                  <div className="flex-shrink-0 pr-4">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleBatch(batch.id);
+                        }}
+                      >
+                        {openBatches.includes(batch.id) ? 'Close' : 'Open'}
+                      </Button>
+                  </div>
               </div>
               <AccordionContent>
                 <div className="flex justify-end gap-2 mb-4">
-                    <Dialog open={isAddStudentOpen && currentBatch?.id === batch.id} onOpenChange={(open) => { if(!open) setCurrentBatch(null); setIsAddStudentOpen(open);}}>
+                    <Dialog open={isAddInternOpen && currentBatch?.id === batch.id} onOpenChange={(open) => { if(!open) setCurrentBatch(null); setIsAddInternOpen(open);}}>
                          <DialogTrigger asChild>
-                            <Button size="sm" onClick={() => setCurrentBatch(batch)}><Plus />Add Student</Button>
+                            <Button size="sm" onClick={() => setCurrentBatch(batch)}><Plus />Add Intern</Button>
                         </DialogTrigger>
                         <DialogContent>
-                            <DialogHeader><DialogTitle>Add Student to {batch.name}</DialogTitle></DialogHeader>
+                            <DialogHeader><DialogTitle>Add Intern to {batch.name}</DialogTitle></DialogHeader>
                             <div className="grid gap-4 py-4">
-                                <Label htmlFor="student-id">Student ID</Label><Input id="student-id" value={newStudentData.id} onChange={e => setNewStudentData({...newStudentData, id: e.target.value})} />
-                                <Label htmlFor="student-name">Name</Label><Input id="student-name" value={newStudentData.name} onChange={e => setNewStudentData({...newStudentData, name: e.target.value})} />
-                                <Label htmlFor="student-email">Email</Label><Input id="student-email" type="email" value={newStudentData.email} onChange={e => setNewStudentData({...newStudentData, email: e.target.value})} />
-                                <Label htmlFor="student-phone">Phone</Label><Input id="student-phone" value={newStudentData.phone} onChange={e => setNewStudentData({...newStudentData, phone: e.target.value})} />
+                                <Label htmlFor="intern-id">Intern ID</Label><Input id="intern-id" value={newInternData.id} onChange={e => setNewInternData({...newInternData, id: e.target.value})} />
+                                <Label htmlFor="intern-name">Name</Label><Input id="intern-name" value={newInternData.name} onChange={e => setNewInternData({...newInternData, name: e.target.value})} />
+                                <Label htmlFor="intern-email">Email</Label><Input id="intern-email" type="email" value={newInternData.email} onChange={e => setNewInternData({...newInternData, email: e.target.value})} />
+                                <Label htmlFor="intern-phone">Phone</Label><Input id="intern-phone" value={newInternData.phone} onChange={e => setNewInternData({...newInternData, phone: e.target.value})} />
                             </div>
-                            <DialogFooter><Button onClick={handleAddStudent}>Add Student</Button></DialogFooter>
+                            <DialogFooter><Button onClick={handleAddIntern}>Add Intern</Button></DialogFooter>
                         </DialogContent>
                     </Dialog>
                     <Dialog open={isEditBatchOpen && currentBatch?.id === batch.id} onOpenChange={(open) => { if(!open) { setCurrentBatch(null); setNewBatchName('') }; setIsEditBatchOpen(open)}}>
@@ -255,35 +258,35 @@ export default function StudentManagement() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {batch.students.map(student => (
-                      <TableRow key={student.id}>
-                        <TableCell>{student.id}</TableCell>
-                        <TableCell>{student.name}</TableCell>
-                        <TableCell>{student.email}</TableCell>
-                        <TableCell>{student.phone}</TableCell>
+                    {batch.interns.map(intern => (
+                      <TableRow key={intern.id}>
+                        <TableCell>{intern.id}</TableCell>
+                        <TableCell>{intern.name}</TableCell>
+                        <TableCell>{intern.email}</TableCell>
+                        <TableCell>{intern.phone}</TableCell>
                         <TableCell className="text-right space-x-2">
-                           <Dialog open={isEditStudentOpen && currentStudent?.id === student.id} onOpenChange={(open) => { if(!open) { setCurrentStudent(null); setNewStudentData({ id: '', name: '', email: '', phone: '' }); } setIsEditStudentOpen(open);}}>
+                           <Dialog open={isEditInternOpen && currentIntern?.id === intern.id} onOpenChange={(open) => { if(!open) { setCurrentIntern(null); setNewInternData({ id: '', name: '', email: '', phone: '' }); } setIsEditInternOpen(open);}}>
                                 <DialogTrigger asChild>
-                                    <Button size="sm" variant="outline" onClick={() => { setCurrentBatch(batch); setCurrentStudent(student); setNewStudentData(student); }}><Edit className="h-4 w-4 mr-2" />Edit</Button>
+                                    <Button size="sm" variant="outline" onClick={() => { setCurrentBatch(batch); setCurrentIntern(intern); setNewInternData(intern); }}><Edit className="h-4 w-4 mr-2" />Edit</Button>
                                 </DialogTrigger>
                                 <DialogContent>
-                                    <DialogHeader><DialogTitle>Edit {student.name}</DialogTitle></DialogHeader>
+                                    <DialogHeader><DialogTitle>Edit {intern.name}</DialogTitle></DialogHeader>
                                     <div className="grid gap-4 py-4">
-                                        <Label htmlFor="student-id-edit">Student ID</Label><Input id="student-id-edit" value={newStudentData.id} disabled />
-                                        <Label htmlFor="student-name-edit">Name</Label><Input id="student-name-edit" value={newStudentData.name} onChange={e => setNewStudentData({...newStudentData, name: e.target.value})} />
-                                        <Label htmlFor="student-email-edit">Email</Label><Input id="student-email-edit" type="email" value={newStudentData.email} onChange={e => setNewStudentData({...newStudentData, email: e.target.value})} />
-                                        <Label htmlFor="student-phone-edit">Phone</Label><Input id="student-phone-edit" value={newStudentData.phone} onChange={e => setNewStudentData({...newStudentData, phone: e.target.value})} />
+                                        <Label htmlFor="intern-id-edit">Intern ID</Label><Input id="intern-id-edit" value={newInternData.id} disabled />
+                                        <Label htmlFor="intern-name-edit">Name</Label><Input id="intern-name-edit" value={newInternData.name} onChange={e => setNewInternData({...newInternData, name: e.target.value})} />
+                                        <Label htmlFor="intern-email-edit">Email</Label><Input id="intern-email-edit" type="email" value={newInternData.email} onChange={e => setNewInternData({...newInternData, email: e.target.value})} />
+                                        <Label htmlFor="intern-phone-edit">Phone</Label><Input id="intern-phone-edit" value={newInternData.phone} onChange={e => setNewInternData({...newInternData, phone: e.target.value})} />
                                     </div>
-                                    <DialogFooter><Button onClick={handleEditStudent}>Save Changes</Button></DialogFooter>
+                                    <DialogFooter><Button onClick={handleEditIntern}>Save Changes</Button></DialogFooter>
                                 </DialogContent>
                             </Dialog>
-                          <Button size="sm" variant="destructive" onClick={() => handleDeleteStudent(batch.id, student.id)}><Trash2 className="h-4 w-4 mr-2"/>Delete</Button>
+                          <Button size="sm" variant="destructive" onClick={() => handleDeleteIntern(batch.id, intern.id)}><Trash2 className="h-4 w-4 mr-2"/>Delete</Button>
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-                {batch.students.length === 0 && <p className="text-center text-muted-foreground py-4">No students in this batch yet.</p>}
+                {batch.interns.length === 0 && <p className="text-center text-muted-foreground py-4">No interns in this batch yet.</p>}
               </AccordionContent>
             </AccordionItem>
           ))}

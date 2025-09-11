@@ -32,11 +32,11 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { handleGenerateAttendanceReport } from "@/app/actions";
 import { Label } from "./ui/label";
-import { useStudentData } from "@/context/student-data-context";
+import { useInternData } from "@/context/intern-data-context";
 
 
 export default function ReportGenerator() {
-  const { batches } = useStudentData();
+  const { batches } = useInternData();
   const [selectedBatch, setSelectedBatch] = useState<string>("");
   const [date, setDate] = useState<DateRange | undefined>({
     from: new Date(),
@@ -87,39 +87,39 @@ export default function ReportGenerator() {
         description: result.error,
       });
     } else if (result.reportData) {
-      const studentData: { [studentId: string]: { [key: string]: string } } = {};
+      const internData: { [internId: string]: { [key: string]: string } } = {};
       const dateColumns = new Set<string>();
       
       const batchData = batches.find(b => b.id === selectedBatch);
-      const studentDetailsMap = new Map(batchData?.students.map(s => [s.id, s]));
+      const internDetailsMap = new Map(batchData?.interns.map(s => [s.id, s]));
 
       result.reportData.forEach(record => {
         dateColumns.add(record.Date);
-        if (!studentData[record['Student ID']]) {
-          const details = studentDetailsMap.get(record['Student ID']);
-          studentData[record['Student ID']] = {
-            'Student ID': record['Student ID'],
-            'Student Name': record['Student Name'],
+        if (!internData[record['Intern ID']]) {
+          const details = internDetailsMap.get(record['Intern ID']);
+          internData[record['Intern ID']] = {
+            'Intern ID': record['Intern ID'],
+            'Intern Name': record['Intern Name'],
             'Email': details?.email || 'N/A',
             'Phone': details?.phone || 'N/A',
           };
         }
-        studentData[record['Student ID']][record.Date] = record.Status;
+        internData[record['Intern ID']][record.Date] = record.Status;
       });
 
       const sortedDates = Array.from(dateColumns).sort();
-      const pivotedData = Object.values(studentData);
+      const pivotedData = Object.values(internData);
 
       const batchName = batches.find(b => b.id === selectedBatch)?.name || 'report';
       const reportFileName = `${batchName.replace(/\s+/g, '-')}-attendance-${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
       
-      const worksheet = XLSX.utils.json_to_sheet(pivotedData, { header: ['Student ID', 'Student Name', 'Email', 'Phone', ...sortedDates] });
+      const worksheet = XLSX.utils.json_to_sheet(pivotedData, { header: ['Intern ID', 'Intern Name', 'Email', 'Phone', ...sortedDates] });
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance Report');
       
       const columnWidths = [
-        { wch: 15 }, // Student ID
-        { wch: 25 }, // Student Name
+        { wch: 15 }, // Intern ID
+        { wch: 25 }, // Intern Name
         { wch: 30 }, // Email
         { wch: 15 }, // Phone
         ...sortedDates.map(() => ({ wch: 12 })) // Dates
