@@ -334,7 +334,7 @@ export default function InternManagement() {
     <>
       <div className="grid grid-cols-1 gap-6">
         <Card className="card-interactive">
-          <CardHeader className="pb-2">
+          <CardHeader className="pb-4">
             <CardTitle>Intern Management</CardTitle>
           </CardHeader>
           <CardContent>
@@ -730,4 +730,5 @@ export default function InternManagement() {
 
 
 
+    
     
