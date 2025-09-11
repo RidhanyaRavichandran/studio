@@ -337,14 +337,11 @@ export default function InternManagement() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Intern Management</CardTitle>
-              <CardDescription>
-                Manage intern batches and their details.
-              </CardDescription>
             </div>
             <div className="flex gap-2">
                <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" disabled={batches.length === 0} className="button-interactive">
+                  <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
                     <Upload /> Import from Excel
                   </Button>
                 </DialogTrigger>
@@ -730,3 +727,5 @@ export default function InternManagement() {
         </AlertDialog>
     </>
   );
+
+    
