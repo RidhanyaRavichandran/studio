@@ -212,24 +212,25 @@ export default function StudentManagement() {
         <Accordion type="multiple" className="w-full" value={openBatches} onValueChange={setOpenBatches}>
           {batches.map(batch => (
             <AccordionItem value={batch.id} key={batch.id}>
-              <AccordionTrigger>
-                <div className="flex justify-between items-center w-full pr-4">
-                  <span className="font-medium">{batch.name}</span>
-                  <div className="flex items-center gap-4">
-                    <span className="text-sm text-muted-foreground">{batch.students.length} student(s)</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation(); // Prevent accordion from toggling
-                        handleToggleBatch(batch.id);
-                      }}
-                    >
-                      {openBatches.includes(batch.id) ? 'Close' : 'Open'}
-                    </Button>
-                  </div>
-                </div>
-              </AccordionTrigger>
+              <div className="flex items-center w-full pr-4">
+                  <AccordionTrigger className="flex-grow">
+                      <div className="flex justify-between items-center w-full">
+                          <span className="font-medium">{batch.name}</span>
+                          <span className="text-sm text-muted-foreground mr-4">{batch.students.length} student(s)</span>
+                      </div>
+                  </AccordionTrigger>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleBatch(batch.id);
+                    }}
+                    className="ml-2"
+                  >
+                    {openBatches.includes(batch.id) ? 'Close' : 'Open'}
+                  </Button>
+              </div>
               <AccordionContent>
                 <div className="flex justify-end gap-2 mb-4">
                     <Dialog open={isAddStudentOpen && currentBatch?.id === batch.id} onOpenChange={(open) => { if(!open) setCurrentBatch(null); setIsAddStudentOpen(open);}}>
