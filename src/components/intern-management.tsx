@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useRef, type ChangeEvent } from "react";
-import { PlusCircle, Trash2, UserPlus, Edit, Pencil } from "lucide-react";
+import { PlusCircle, Trash2, UserPlus, Edit, Pencil, Upload } from "lucide-react";
 import type { Student, Batch } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,6 +58,8 @@ import {
 } from "@/components/ui/accordion";
 import Image from "next/image";
 import { useStudentData } from "@/context/student-data-context";
+import * as XLSX from "xlsx";
+
 
 export default function InternManagement() {
   const { batches, setBatches } = useStudentData();
@@ -78,6 +80,10 @@ export default function InternManagement() {
   
   const [deletingBatch, setDeletingBatch] = useState<Batch | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const [importBatchId, setImportBatchId] = useState<string | null>(null);
+  const importFileInputRef = useRef<HTMLInputElement>(null);
 
 
   const [selectedBatch, setSelectedBatch] = useState<string>(
@@ -268,6 +274,86 @@ export default function InternManagement() {
       description: "The intern has been removed from the batch.",
     });
   };
+  
+  const handleFileImport = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !importBatchId) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const json: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+        if (json.length === 0) {
+            toast({ variant: "destructive", title: "Empty File", description: "The Excel file is empty or has no data."});
+            return;
+        }
+
+        const requiredColumns = ["ID", "Name", "Email", "Phone"];
+        const fileColumns = Object.keys(json[0]);
+        const hasAllColumns = requiredColumns.every(col => fileColumns.includes(col));
+
+        if (!hasAllColumns) {
+            toast({ variant: "destructive", title: "Invalid File Format", description: `Please ensure the Excel file has the following columns: ${requiredColumns.join(", ")}`});
+            return;
+        }
+
+        const newStudents: Student[] = json.map((row) => ({
+          id: String(row.ID).toUpperCase(),
+          name: String(row.Name),
+          email: String(row.Email),
+          phone: String(row.Phone),
+          avatarUrl: row['Avatar URL'] || `https://picsum.photos/seed/${String(row.ID)}/100/100`,
+        }));
+        
+        let addedCount = 0;
+        setBatches(prevBatches => {
+            const allStudentIds = new Set(prevBatches.flatMap(b => b.students.map(s => s.id)));
+            const validNewStudents = newStudents.filter(s => {
+                if (allStudentIds.has(s.id)) {
+                    return false;
+                }
+                allStudentIds.add(s.id);
+                return true;
+            });
+            
+            addedCount = validNewStudents.length;
+
+            return prevBatches.map(batch => 
+                batch.id === importBatchId
+                ? { ...batch, students: [...batch.students, ...validNewStudents] }
+                : batch
+            );
+        });
+
+        toast({
+          title: "Import Successful",
+          description: `Successfully added ${addedCount} new intern(s). ${newStudents.length - addedCount} duplicate(s) were skipped.`,
+        });
+        
+        setIsImportDialogOpen(false);
+        setImportBatchId(null);
+      } catch (error) {
+        console.error("Error parsing Excel file:", error);
+        toast({
+          variant: "destructive",
+          title: "Import Failed",
+          description: "There was an error parsing the Excel file. Please ensure it is a valid .xlsx or .csv file.",
+        });
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    if(importFileInputRef.current) {
+        importFileInputRef.current.value = "";
+    }
+  };
+
 
   return (
     <>
@@ -281,6 +367,54 @@ export default function InternManagement() {
               </CardDescription>
             </div>
             <div className="flex gap-2">
+               <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" disabled={batches.length === 0} className="button-interactive">
+                    <Upload /> Import from Excel
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Import Interns from Excel</DialogTitle>
+                    <DialogDescription>
+                        Select a batch and upload an Excel file (.xlsx, .csv) with intern data. The file must contain columns: ID, Name, Email, Phone.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="import-batch" className="text-right">
+                            Batch
+                        </Label>
+                        <Select onValueChange={setImportBatchId} defaultValue={importBatchId || ""}>
+                            <SelectTrigger id="import-batch" className="col-span-3">
+                                <SelectValue placeholder="Select a batch to import into" />
+                            </SelectTrigger>
+                            <SelectContent>
+                            {batches.map((batch) => (
+                                <SelectItem key={batch.id} value={batch.id}>
+                                {batch.name}
+                                </SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="import-file" className="text-right">
+                            File
+                        </Label>
+                         <Input
+                            id="import-file"
+                            type="file"
+                            accept=".xlsx, .csv"
+                            ref={importFileInputRef}
+                            onChange={handleFileImport}
+                            className="col-span-3"
+                            disabled={!importBatchId}
+                        />
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
               <Dialog>
                 <DialogTrigger asChild>
                   <Button className="button-interactive">
@@ -667,3 +801,4 @@ export default function InternManagement() {
   );
 
     
+
