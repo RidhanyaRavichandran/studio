@@ -41,6 +41,14 @@ export default function StudentManagement() {
     }
   };
 
+  const handleToggleBatch = (batchId: string) => {
+    setOpenBatches(prev => 
+      prev.includes(batchId) 
+        ? prev.filter(id => id !== batchId) 
+        : [...prev, batchId]
+    );
+  };
+
   const handleAddBatch = () => {
     if (!newBatchName.trim()) {
       toast({ variant: 'destructive', title: 'Error', description: 'Batch name cannot be empty.' });
@@ -207,7 +215,19 @@ export default function StudentManagement() {
               <AccordionTrigger>
                 <div className="flex justify-between items-center w-full pr-4">
                   <span className="font-medium">{batch.name}</span>
-                  <span className="text-sm text-muted-foreground">{batch.students.length} student(s)</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm text-muted-foreground">{batch.students.length} student(s)</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent accordion from toggling
+                        handleToggleBatch(batch.id);
+                      }}
+                    >
+                      {openBatches.includes(batch.id) ? 'Close' : 'Open'}
+                    </Button>
+                  </div>
                 </div>
               </AccordionTrigger>
               <AccordionContent>
@@ -291,3 +311,5 @@ export default function StudentManagement() {
     </Card>
   );
 }
+
+    
