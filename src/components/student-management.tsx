@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Upload, Edit, Trash2, Rows, Columns } from 'lucide-react';
+import { Plus, Upload, Edit, Trash2 } from 'lucide-react';
 import type { Student, Batch } from '@/lib/types';
 import * as XLSX from 'xlsx';
 
@@ -32,14 +32,6 @@ export default function StudentManagement() {
   const [newBatchName, setNewBatchName] = useState('');
   const [newStudentData, setNewStudentData] = useState({ id: '', name: '', email: '', phone: '' });
   const [selectedBatchForImport, setSelectedBatchForImport] = useState<string>('');
-
-  const handleToggleAll = (action: 'open' | 'close') => {
-    if (action === 'open') {
-      setOpenBatches(batches.map(b => b.id));
-    } else {
-      setOpenBatches([]);
-    }
-  };
 
   const handleToggleBatch = (batchId: string) => {
     setOpenBatches(prev => 
@@ -156,14 +148,6 @@ export default function StudentManagement() {
                 <CardDescription>Add, edit, or remove batches and students.</CardDescription>
             </div>
             <div className="flex gap-2">
-                 <Button variant="outline" size="sm" onClick={() => handleToggleAll('open')} disabled={batches.length === 0}>
-                    <Rows />
-                    Open All
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => handleToggleAll('close')} disabled={batches.length === 0}>
-                    <Columns />
-                    Close All
-                </Button>
                 <Dialog open={isAddBatchOpen} onOpenChange={setIsAddBatchOpen}>
                     <DialogTrigger asChild>
                         <Button className="button-interactive"><Plus /> Add Batch</Button>
@@ -312,5 +296,7 @@ export default function StudentManagement() {
     </Card>
   );
 }
+
+    
 
     
