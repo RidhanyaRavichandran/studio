@@ -144,8 +144,8 @@ export default function StudentManagement() {
       <CardHeader>
         <div className="flex justify-between items-center">
             <div>
-                <CardTitle>Student & Batch Management</CardTitle>
-                <CardDescription>Add, edit, or remove batches and students.</CardDescription>
+                <CardTitle>Intern</CardTitle>
+                <CardDescription>Add, edit, or remove batches and Interns.</CardDescription>
             </div>
             <div className="flex gap-2">
                 <Dialog open={isAddBatchOpen} onOpenChange={setIsAddBatchOpen}>
@@ -196,12 +196,9 @@ export default function StudentManagement() {
         <Accordion type="multiple" className="w-full" value={openBatches} onValueChange={setOpenBatches}>
           {batches.map(batch => (
             <AccordionItem value={batch.id} key={batch.id}>
-              <div className="flex items-center w-full pr-4">
-                  <AccordionTrigger className="flex-grow">
-                      <div className="flex justify-between items-center w-full">
-                          <span className="font-medium">{batch.name}</span>
-                          <span className="text-sm text-muted-foreground mr-4">{batch.students.length} student(s)</span>
-                      </div>
+              <div className="flex items-center w-full">
+                  <AccordionTrigger className="flex-grow justify-start">
+                      <span className="font-medium">{batch.name}</span>
                   </AccordionTrigger>
                   <Button
                     variant="ghost"
@@ -210,7 +207,7 @@ export default function StudentManagement() {
                       e.stopPropagation();
                       handleToggleBatch(batch.id);
                     }}
-                    className="ml-2"
+                    className="ml-auto"
                   >
                     {openBatches.includes(batch.id) ? 'Close' : 'Open'}
                   </Button>
@@ -296,7 +293,5 @@ export default function StudentManagement() {
     </Card>
   );
 }
-
-    
 
     
