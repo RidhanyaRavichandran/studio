@@ -82,10 +82,8 @@ export default function InternMaintenance() {
   const [importBatchId, setImportBatchId] = useState<string | null>(null);
   const importFileInputRef = useRef<HTMLInputElement>(null);
 
-
-  const [selectedBatch, setSelectedBatch] = useState<string>(
-    batches[0]?.id || ""
-  );
+  const [addingStudentToBatch, setAddingStudentToBatch] = useState<string | null>(null);
+  const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
   
   const { toast } = useToast();
 
@@ -105,9 +103,6 @@ export default function InternMaintenance() {
     };
     const updatedBatches = [...batches, newBatch];
     setBatches(updatedBatches);
-    if (batches.length === 0) {
-      setSelectedBatch(newBatch.id);
-    }
     setNewBatchName("");
     toast({
       title: "Batch Added",
@@ -154,12 +149,21 @@ export default function InternMaintenance() {
     setDeletingBatch(null);
   };
 
+  const openAddStudentDialog = (batchId: string) => {
+    setAddingStudentToBatch(batchId);
+    setNewStudentId('');
+    setNewStudentName('');
+    setNewStudentEmail('');
+    setNewStudentPhone('');
+    setIsAddStudentDialogOpen(true);
+  };
+
   const handleAddStudent = () => {
-    if (!newStudentName.trim() || !newStudentId.trim() || !newStudentEmail.trim() || !newStudentPhone.trim() || !selectedBatch) {
+    if (!newStudentName.trim() || !newStudentId.trim() || !newStudentEmail.trim() || !newStudentPhone.trim() || !addingStudentToBatch) {
       toast({
         variant: "destructive",
         title: "Invalid Intern Details",
-        description: "Please fill in all fields and select a batch.",
+        description: "Please fill in all fields.",
       });
       return;
     }
@@ -185,18 +189,16 @@ export default function InternMaintenance() {
 
     setBatches(
       batches.map((batch) =>
-        batch.id === selectedBatch
+        batch.id === addingStudentToBatch
           ? { ...batch, students: [...batch.students, newStudent] }
           : batch
       )
     );
-    setNewStudentName("");
-    setNewStudentId("");
-    setNewStudentEmail("");
-    setNewStudentPhone("");
+    setIsAddStudentDialogOpen(false);
+    setAddingStudentToBatch(null);
     toast({
       title: "Intern Added",
-      description: `Successfully added ${newStudentName} to the selected batch.`,
+      description: `Successfully added ${newStudentName} to the batch.`,
     });
   };
   
@@ -417,92 +419,6 @@ export default function InternMaintenance() {
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
-                      <UserPlus /> Add Intern
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Add New Intern</DialogTitle>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="studentId" className="text-right">
-                          Intern ID
-                        </Label>
-                        <Input
-                          id="studentId"
-                          value={newStudentId}
-                          onChange={(e) => setNewStudentId(e.target.value)}
-                          className="col-span-3"
-                          placeholder="e.g., S016"
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="studentName" className="text-right">
-                          Intern Name
-                        </Label>
-                        <Input
-                          id="studentName"
-                          value={newStudentName}
-                          onChange={(e) => setNewStudentName(e.target.value)}
-                          className="col-span-3"
-                          placeholder="e.g., John Doe"
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="studentEmail" className="text-right">
-                          Email
-                        </Label>
-                        <Input
-                          id="studentEmail"
-                          value={newStudentEmail}
-                          onChange={(e) => setNewStudentEmail(e.target.value)}
-                          className="col-span-3"
-                          type="email"
-                          placeholder="e.g., john.doe@example.com"
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="studentPhone" className="text-right">
-                          Phone
-                        </Label>
-                        <Input
-                          id="studentPhone"
-                          value={newStudentPhone}
-                          onChange={(e) => setNewStudentPhone(e.target.value)}
-                          className="col-span-3"
-                          type="tel"
-                          placeholder="e.g., 555-1234"
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="batch" className="text-right">
-                          Batch
-                        </Label>
-                        <Select onValueChange={setSelectedBatch} defaultValue={selectedBatch}>
-                          <SelectTrigger className="col-span-3">
-                            <SelectValue placeholder="Select a batch" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {batches.map((batch) => (
-                              <SelectItem key={batch.id} value={batch.id}>
-                                {batch.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <DialogClose asChild>
-                        <Button onClick={handleAddStudent} className="button-interactive">Add Intern</Button>
-                      </DialogClose>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
               </div>
             {batches.length > 0 ? (
               <Accordion
@@ -526,6 +442,11 @@ export default function InternMaintenance() {
                         </div>
                     </div>
                     <AccordionContent>
+                      <div className="flex justify-end mb-2">
+                          <Button size="sm" variant="outline" onClick={() => openAddStudentDialog(batch.id)}>
+                              <UserPlus /> Add Intern
+                          </Button>
+                      </div>
                       <div className="rounded-lg border">
                         <Table>
                           <TableHeader>
@@ -611,6 +532,75 @@ export default function InternMaintenance() {
           </CardContent>
         </Card>
       </div>
+
+       {/* Add Intern Dialog */}
+      <Dialog open={isAddStudentDialogOpen} onOpenChange={setIsAddStudentDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Intern</DialogTitle>
+              <DialogDescription>
+                Add a new intern to the &quot;{batches.find(b => b.id === addingStudentToBatch)?.name}&quot; batch.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="studentId" className="text-right">
+                  Intern ID
+                </Label>
+                <Input
+                  id="studentId"
+                  value={newStudentId}
+                  onChange={(e) => setNewStudentId(e.target.value)}
+                  className="col-span-3"
+                  placeholder="e.g., S016"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="studentName" className="text-right">
+                  Intern Name
+                </Label>
+                <Input
+                  id="studentName"
+                  value={newStudentName}
+                  onChange={(e) => setNewStudentName(e.target.value)}
+                  className="col-span-3"
+                  placeholder="e.g., John Doe"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="studentEmail" className="text-right">
+                  Email
+                </Label>
+                <Input
+                  id="studentEmail"
+                  value={newStudentEmail}
+                  onChange={(e) => setNewStudentEmail(e.target.value)}
+                  className="col-span-3"
+                  type="email"
+                  placeholder="e.g., john.doe@example.com"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="studentPhone" className="text-right">
+                  Phone
+                </Label>
+                <Input
+                  id="studentPhone"
+                  value={newStudentPhone}
+                  onChange={(e) => setNewStudentPhone(e.target.value)}
+                  className="col-span-3"
+                  type="tel"
+                  placeholder="e.g., 555-1234"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+               <Button variant="outline" onClick={() => setIsAddStudentDialogOpen(false)}>Cancel</Button>
+               <Button onClick={handleAddStudent} className="button-interactive">Add Intern</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
        {/* Edit Intern Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
