@@ -212,7 +212,7 @@ export default function StudentManagement() {
                     </Dialog>
                     <Dialog open={isEditBatchOpen && currentBatch?.id === batch.id} onOpenChange={(open) => { if(!open) { setCurrentBatch(null); setNewBatchName('') }; setIsEditBatchOpen(open)}}>
                         <DialogTrigger asChild>
-                            <Button size="sm" variant="outline" onClick={() => { setCurrentBatch(batch); setNewBatchName(batch.name) }}><Edit /></Button>
+                            <Button size="sm" variant="outline" onClick={() => { setCurrentBatch(batch); setNewBatchName(batch.name) }}><Edit /> Edit Batch</Button>
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader><DialogTitle>Edit Batch Name</DialogTitle></DialogHeader>
@@ -223,7 +223,7 @@ export default function StudentManagement() {
                             <DialogFooter><Button onClick={handleEditBatch}>Save Changes</Button></DialogFooter>
                         </DialogContent>
                     </Dialog>
-                    <Button size="sm" variant="destructive" onClick={() => handleDeleteBatch(batch.id)}><Trash2 /></Button>
+                    <Button size="sm" variant="destructive" onClick={() => handleDeleteBatch(batch.id)}><Trash2 /> Delete Batch</Button>
                 </div>
                 <Table>
                   <TableHeader>
@@ -242,10 +242,10 @@ export default function StudentManagement() {
                         <TableCell>{student.name}</TableCell>
                         <TableCell>{student.email}</TableCell>
                         <TableCell>{student.phone}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-right space-x-2">
                            <Dialog open={isEditStudentOpen && currentStudent?.id === student.id} onOpenChange={(open) => { if(!open) { setCurrentStudent(null); setNewStudentData({ id: '', name: '', email: '', phone: '' }); } setIsEditStudentOpen(open);}}>
                                 <DialogTrigger asChild>
-                                    <Button size="icon" variant="ghost" onClick={() => { setCurrentBatch(batch); setCurrentStudent(student); setNewStudentData(student); }}><Edit className="h-4 w-4"/></Button>
+                                    <Button size="sm" variant="outline" onClick={() => { setCurrentBatch(batch); setCurrentStudent(student); setNewStudentData(student); }}><Edit className="h-4 w-4 mr-2" />Edit</Button>
                                 </DialogTrigger>
                                 <DialogContent>
                                     <DialogHeader><DialogTitle>Edit {student.name}</DialogTitle></DialogHeader>
@@ -258,7 +258,7 @@ export default function StudentManagement() {
                                     <DialogFooter><Button onClick={handleEditStudent}>Save Changes</Button></DialogFooter>
                                 </DialogContent>
                             </Dialog>
-                          <Button size="icon" variant="ghost" onClick={() => handleDeleteStudent(batch.id, student.id)}><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                          <Button size="sm" variant="destructive" onClick={() => handleDeleteStudent(batch.id, student.id)}><Trash2 className="h-4 w-4 mr-2"/>Delete</Button>
                         </TableCell>
                       </TableRow>
                     ))}
