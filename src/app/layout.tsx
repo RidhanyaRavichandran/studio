@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { StudentDataProvider } from '@/context/student-data-context';
 
 export const metadata: Metadata = {
-  title: 'AttendEase',
+  title: 'GradTwin',
   description: 'Effortless attendance tracking and student reporting.',
 };
 

@@ -38,7 +38,7 @@ export default function LoginPage() {
                         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-r from-primary to-accent text-primary-foreground">
                             <BookMarked className="h-6 w-6" />
                         </div>
-                        <span className="text-2xl font-bold text-gradient">AttendEase</span>
+                        <span className="text-2xl font-bold text-gradient">GradTwin</span>
                     </div>
                     <CardTitle>Welcome Back!</CardTitle>
                     <CardDescription>Enter your credentials to access your dashboard.</CardDescription>

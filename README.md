@@ -1,4 +1,4 @@
-# AttendEase - Smart Attendance Tracker
+# GradTwin - Smart Attendance Tracker
 
 This is a Next.js application built with Firebase Studio for tracking student attendance using  QR code scanning.
 

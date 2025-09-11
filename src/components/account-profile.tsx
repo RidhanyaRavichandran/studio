@@ -24,7 +24,7 @@ export default function AccountProfile() {
   // Store original values to revert on cancel
   const [originalProfile, setOriginalProfile] = useState({
     name: "The Teacher",
-    email: "teacher@attendease.com",
+    email: "teacher@gradtwin.com",
     avatarUrl: "https://picsum.photos/seed/teacher/100/100",
     role: "Administrator",
   });
