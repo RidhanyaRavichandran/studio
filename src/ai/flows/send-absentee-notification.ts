@@ -83,7 +83,7 @@ const sendAbsenteeNotificationFlow = ai.defineFlow(
     try {
         console.log(`Attempting to send email from ${fromEmail} to ${input.studentEmail}...`);
         await transporter.sendMail({
-            from: `"gradtwin" <${fromEmail}>`,
+            from: `"GradTwin" <${fromEmail}>`,
             to: input.studentEmail,
             subject: `Absence Notification for ${input.date}`,
             text, // plain text
