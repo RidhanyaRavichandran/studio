@@ -144,8 +144,8 @@ export default function StudentManagement() {
       <CardHeader>
         <div className="flex justify-between items-center">
             <div>
-                <CardTitle>Intern</CardTitle>
-                <CardDescription>Add, edit, or remove batches and Interns.</CardDescription>
+                <CardTitle>Student Management</CardTitle>
+                <CardDescription>Add, edit, or remove batches and students.</CardDescription>
             </div>
             <div className="flex gap-2">
                 <Dialog open={isAddBatchOpen} onOpenChange={setIsAddBatchOpen}>
@@ -197,8 +197,8 @@ export default function StudentManagement() {
           {batches.map(batch => (
             <AccordionItem value={batch.id} key={batch.id}>
               <div className="flex items-center w-full">
-                  <AccordionTrigger className="flex-grow justify-start">
-                      <span className="font-medium">{batch.name}</span>
+                  <AccordionTrigger className="flex-grow justify-start text-left">
+                      <span className="font-medium">{batch.name} ({batch.students.length} {batch.students.length === 1 ? 'student' : 'students'})</span>
                   </AccordionTrigger>
                   <Button
                     variant="ghost"
@@ -293,5 +293,3 @@ export default function StudentManagement() {
     </Card>
   );
 }
-
-    
