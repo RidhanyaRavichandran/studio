@@ -122,7 +122,7 @@ export default function AttendanceTracker() {
         toast({
             variant: "destructive",
             title: "Incomplete Attendance",
-            description: `Please mark attendance for all ${unmarkedStudents.length} remaining intern(s).`
+            description: `Please mark attendance for all ${unmarkedStudents.length} remaining student(s).`
         });
         setIsSubmitting(false);
         return;
@@ -161,7 +161,7 @@ export default function AttendanceTracker() {
      if (absentStudents.length === 0) {
         toast({
             title: "No one is absent",
-            description: "All interns are present today or unmarked."
+            description: "All students are present today or unmarked."
         });
         setIsNotifying(false);
         return;
@@ -205,7 +205,7 @@ export default function AttendanceTracker() {
             </div>
           </CardHeader>
           <CardContent className="grid gap-8">
-            {batches.length > 0 && selectedBatchId ? (
+            {batches.length > 0 ? (
               <div>
                 <Select value={selectedBatchId} onValueChange={setSelectedBatchId}>
                   <SelectTrigger className="w-full md:w-1/3 mb-4">
@@ -246,7 +246,7 @@ export default function AttendanceTracker() {
               </div>
             ) : (
               <div className="flex items-center justify-center h-40 rounded-lg border border-dashed text-muted-foreground">
-                <p>No student data found. Please contact an administrator.</p>
+                <p>No student data found. Go to the Students page to add batches and students.</p>
               </div>
             )}
           </CardContent>
