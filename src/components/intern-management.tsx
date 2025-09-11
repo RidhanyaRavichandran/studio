@@ -334,11 +334,11 @@ export default function InternManagement() {
     <>
       <div className="grid grid-cols-1 gap-6">
         <Card className="card-interactive">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Intern Management</CardTitle>
-            </div>
-            <div className="flex gap-2">
+          <CardHeader>
+            <CardTitle>Intern Management</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-2 mb-6">
                <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
@@ -389,7 +389,7 @@ export default function InternManagement() {
               </Dialog>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button className="button-interactive">
+                  <Button size="sm" className="button-interactive">
                     <PlusCircle /> Add Batch
                   </Button>
                 </DialogTrigger>
@@ -420,7 +420,7 @@ export default function InternManagement() {
               </Dialog>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button variant="outline" disabled={batches.length === 0} className="button-interactive">
+                  <Button variant="outline" size="sm" disabled={batches.length === 0} className="button-interactive">
                     <UserPlus /> Add Intern
                   </Button>
                 </DialogTrigger>
@@ -505,8 +505,6 @@ export default function InternManagement() {
                 </DialogContent>
               </Dialog>
             </div>
-          </CardHeader>
-          <CardContent>
             {batches.length > 0 ? (
               <Accordion
                 type="single"
@@ -729,3 +727,4 @@ export default function InternManagement() {
   );
 
     
+
