@@ -20,7 +20,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
@@ -57,7 +56,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import Image from "next/image";
 import { useStudentData } from "@/context/student-data-context";
 import * as XLSX from "xlsx";
 
@@ -70,7 +68,6 @@ export default function InternManagement() {
   const [newStudentId, setNewStudentId] = useState("");
   const [newStudentEmail, setNewStudentEmail] = useState("");
   const [newStudentPhone, setNewStudentPhone] = useState("");
-  const [newStudentAvatar, setNewStudentAvatar] = useState<string | null>(null);
   
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [editingStudentBatchId, setEditingStudentBatchId] = useState<string | null>(null);
@@ -91,9 +88,6 @@ export default function InternManagement() {
     batches[0]?.id || ""
   );
   
-  const addFileInputRef = useRef<HTMLInputElement>(null);
-  const editFileInputRef = useRef<HTMLInputElement>(null);
-
   const { toast } = useToast();
 
   const handleAddBatch = () => {
@@ -160,17 +154,6 @@ export default function InternManagement() {
     setIsDeleteDialogOpen(false);
     setDeletingBatch(null);
   };
-  
-  const handleImageChange = (e: ChangeEvent<HTMLInputElement>, callback: (url: string) => void) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        callback(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
   const handleAddStudent = () => {
     if (!newStudentName.trim() || !newStudentId.trim() || !newStudentEmail.trim() || !newStudentPhone.trim() || !selectedBatch) {
@@ -199,7 +182,6 @@ export default function InternManagement() {
       name: newStudentName,
       email: newStudentEmail,
       phone: newStudentPhone,
-      avatarUrl: newStudentAvatar || `https://picsum.photos/seed/${newStudentId}/100/100`,
     };
 
     setBatches(
@@ -213,10 +195,6 @@ export default function InternManagement() {
     setNewStudentId("");
     setNewStudentEmail("");
     setNewStudentPhone("");
-    setNewStudentAvatar(null);
-    if (addFileInputRef.current) {
-        addFileInputRef.current.value = "";
-    }
     toast({
       title: "Intern Added",
       description: `Successfully added ${newStudentName} to the selected batch.`,
@@ -251,9 +229,6 @@ export default function InternManagement() {
     setIsEditDialogOpen(false);
     setEditingStudent(null);
     setEditingStudentBatchId(null);
-     if (editFileInputRef.current) {
-        editFileInputRef.current.value = "";
-    }
   };
 
 
@@ -310,7 +285,6 @@ export default function InternManagement() {
           name: String(row.Name),
           email: String(row.Email),
           phone: String(row.Phone),
-          avatarUrl: row['Avatar URL'] || `https://picsum.photos/seed/${String(row.ID)}/100/100`,
         }));
         
         let addedCount = 0;
@@ -459,23 +433,6 @@ export default function InternManagement() {
                   </DialogHeader>
                   <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label className="text-right">Photo</Label>
-                        <div className="col-span-3 flex items-center gap-4">
-                            <Avatar className="h-16 w-16">
-                                <AvatarImage src={newStudentAvatar || `https://picsum.photos/seed/placeholder/100/100`} alt="New Intern" />
-                                <AvatarFallback>??</AvatarFallback>
-                            </Avatar>
-                            <Input 
-                                id="studentPhoto"
-                                type="file"
-                                accept="image/*"
-                                ref={addFileInputRef}
-                                onChange={(e) => handleImageChange(e, setNewStudentAvatar)}
-                                className="col-span-3"
-                            />
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="studentId" className="text-right">
                         Intern ID
                       </Label>
@@ -597,16 +554,6 @@ export default function InternManagement() {
                                   </TableCell>
                                   <TableCell>
                                     <div className="flex items-center gap-3">
-                                      <Avatar>
-                                        <AvatarImage
-                                          src={student.avatarUrl}
-                                          alt={student.name}
-                                          data-ai-hint="student person"
-                                        />
-                                        <AvatarFallback>
-                                          {student.name.charAt(0)}
-                                        </AvatarFallback>
-                                      </Avatar>
                                       <span className="font-medium">
                                         {student.name}
                                       </span>
@@ -680,23 +627,6 @@ export default function InternManagement() {
           {editingStudent && (
              <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label className="text-right">Photo</Label>
-                    <div className="col-span-3 flex items-center gap-4">
-                        <Avatar className="h-16 w-16">
-                            <AvatarImage src={editingStudent.avatarUrl} alt={editingStudent.name} />
-                            <AvatarFallback>{editingStudent.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <Input 
-                            id="editStudentPhoto"
-                            type="file"
-                            accept="image/*"
-                            ref={editFileInputRef}
-                            onChange={(e) => handleImageChange(e, (url) => setEditingStudent({...editingStudent, avatarUrl: url}))}
-                            className="col-span-3"
-                        />
-                    </div>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="editStudentId" className="text-right">
                     Intern ID
                     </Label>
@@ -737,7 +667,7 @@ export default function InternManagement() {
                     <Input
                     id="editStudentPhone"
                     value={editingStudent.phone}
-                    onChange={(e) => setEditingStudent({...editing-g, phone: e.target.value})}
+                    onChange={(e) => setEditingStudent({...editingStudent, phone: e.target.value})}
                     className="col-span-3"
                     type="tel"
                     />
@@ -800,9 +730,3 @@ export default function InternManagement() {
         </AlertDialog>
     </>
   );
-
-    
-
-
-
-    

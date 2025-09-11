@@ -58,10 +58,6 @@ export default function AttendanceTable({
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <Avatar>
-                      <AvatarImage src={student.avatarUrl} alt={student.name} data-ai-hint="student person" />
-                      <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
                     <span className="font-medium">{student.name}</span>
                   </div>
                 </TableCell>

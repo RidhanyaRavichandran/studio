@@ -23,7 +23,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { handleGenerateSummary } from "@/app/actions";
@@ -96,10 +95,6 @@ export default function StudentSummaryDialog({
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
           <div className="flex items-center gap-4">
-            <Avatar className="h-12 w-12">
-              <AvatarImage src={student.avatarUrl} alt={student.name} data-ai-hint="student person"/>
-              <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-            </Avatar>
             <div>
               <DialogTitle className="text-2xl">{student.name}</DialogTitle>
               <DialogDescription>
