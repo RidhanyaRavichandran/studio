@@ -46,7 +46,7 @@ export default function AttendanceTracker() {
         newAttendance[student.id] = 'Unmarked';
     });
     setAttendance(newAttendance);
-  }, [selectedBatchId, batches]);
+  }, [selectedBatchId, batches, studentsInBatch]);
 
   const handleBatchChange = (batchId: string) => {
     setSelectedBatchId(batchId);
@@ -202,7 +202,7 @@ export default function AttendanceTracker() {
           <CardContent className="grid gap-8">
              <div className="grid gap-2 md:w-1/2">
                 <Label htmlFor="batch-select">Select Batch</Label>
-                <Select onValueChange={handleBatchChange} defaultValue={selectedBatchId} disabled={batches.length === 0}>
+                <Select onValueChange={handleBatchChange} value={selectedBatchId} disabled={batches.length === 0}>
                     <SelectTrigger id="batch-select">
                         <SelectValue placeholder="Select a batch" />
                     </SelectTrigger>

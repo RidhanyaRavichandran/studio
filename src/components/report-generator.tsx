@@ -141,7 +141,7 @@ export default function ReportGenerator() {
         <div className="grid gap-4 md:grid-cols-2">
             <div className="grid gap-2">
                  <Label htmlFor="batch-select">Batch</Label>
-                <Select onValueChange={setSelectedBatch}>
+                <Select onValueChange={setSelectedBatch} value={selectedBatch || ''}>
                 <SelectTrigger id="batch-select">
                     <SelectValue placeholder="Select a batch" />
                 </SelectTrigger>
