@@ -61,12 +61,12 @@ export default function StudentAttendanceList({
                     className="flex justify-end gap-4"
                   >
                     <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="Present" id={`${student.id}-present`} className="text-green-500 border-green-500" />
-                      <Label htmlFor={`${student.id}-present`} className="text-green-500">Present</Label>
+                      <RadioGroupItem value="Present" id={`${student.id}-present`} className="data-[state=checked]:border-green-500 data-[state=checked]:text-green-500" />
+                      <Label htmlFor={`${student.id}-present`} className="text-green-400">Present</Label>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="Absent" id={`${student.id}-absent`} className="text-red-500 border-red-500" />
-                      <Label htmlFor={`${student.id}-absent`} className="text-red-500">Absent</Label>
+                      <RadioGroupItem value="Absent" id={`${student.id}-absent`} className="data-[state=checked]:border-red-500 data-[state=checked]:text-red-500" />
+                      <Label htmlFor={`${student.id}-absent`} className="text-red-400">Absent</Label>
                     </div>
                   </RadioGroup>
                 </TableCell>
