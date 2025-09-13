@@ -226,11 +226,10 @@ export default function InternManagement() {
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
     const margin = 10;
-    const cardWidth = (pdfWidth - 3 * margin) / 2;
-    const cardHeight = 80;
-    let x = margin;
+    const cardWidth = pdfWidth - 2 * margin; // Use full width minus margins
+    const cardHeight = 60; // A bit more compact vertically
+    const x = margin;
     let y = margin;
-    let pageCount = 1;
 
     // Create a container for rendering QR cards off-screen
     const container = document.createElement('div');
@@ -243,13 +242,11 @@ export default function InternManagement() {
 
         if (y + cardHeight > pdfHeight - margin) {
           pdf.addPage();
-          pageCount++;
           y = margin;
-          x = margin;
         }
 
         const cardElement = document.createElement('div');
-        cardElement.style.width = '500px';
+        cardElement.style.width = '600px'; // A fixed larger width for better canvas rendering
         cardElement.style.padding = '20px';
         cardElement.style.border = '1px solid #ccc';
         cardElement.style.fontFamily = 'Inter, sans-serif';
@@ -262,9 +259,9 @@ export default function InternManagement() {
             <div style="display: flex; align-items: center; gap: 20px;">
                 <img src="${qrCodeDataUrl}" alt="QR Code" style="width: 120px; height: 120px;" crossorigin="anonymous" />
                 <div style="font-size: 16px;">
-                    <p style="font-weight: bold; font-size: 18px; margin: 0 0 8px 0;">${intern.name}</p>
-                    <p style="margin: 4px 0;">ID: ${intern.id}</p>
-                    <p style="margin: 0;">Batch: ${batch.name}</p>
+                    <p style="font-weight: bold; font-size: 20px; margin: 0 0 8px 0;">${intern.name}</p>
+                    <p style="margin: 4px 0; font-size: 14px;">ID: ${intern.id}</p>
+                    <p style="margin: 0; font-size: 14px;">Batch: ${batch.name}</p>
                 </div>
             </div>
         `;
@@ -276,13 +273,8 @@ export default function InternManagement() {
 
         pdf.addImage(imgData, 'PNG', x, y, cardWidth, cardHeight);
         
-        if (x + cardWidth < pdfWidth - margin) {
-            x += cardWidth + margin;
-        } else {
-            x = margin;
-            y += cardHeight + margin;
-        }
-
+        y += cardHeight + margin; // Move to the next row
+        
         container.removeChild(cardElement);
     }
     
@@ -490,3 +482,5 @@ export default function InternManagement() {
     </>
   );
 }
+
+    
