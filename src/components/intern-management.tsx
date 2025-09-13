@@ -7,7 +7,7 @@ import { useInternData } from '@/context/intern-data-context';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -256,21 +256,12 @@ export default function InternManagement() {
         cardElement.style.fontFamily = 'Inter, sans-serif';
         cardElement.style.backgroundColor = 'white';
         cardElement.style.color = 'black';
-
-        const qrValue = JSON.stringify({ internId: intern.id, batchId: batch.id, name: intern.name });
-        const qrCanvas = await new Promise<HTMLCanvasElement>(resolve => {
-            const canvas = document.createElement('canvas');
-            QRCode.render({ value: qrValue, size: 100 }, canvas, (err) => {
-                if (err) console.error(err);
-                resolve(canvas);
-            });
-        });
         
-        const qrCodeDataUrl = qrCanvas.toDataURL('image/png');
+        const qrCodeDataUrl = intern.qrCode || generateQRDataURL(intern, batch);
 
         cardElement.innerHTML = `
             <div style="display: flex; align-items: center; gap: 16px;">
-                <img src="${qrCodeDataUrl}" alt="QR Code" style="width: 80px; height: 80px;" />
+                <img src="${qrCodeDataUrl}" alt="QR Code" style="width: 80px; height: 80px;" crossorigin="anonymous" />
                 <div style="font-size: 14px;">
                     <p style="font-weight: bold; font-size: 16px; margin: 0;">${intern.name}</p>
                     <p style="margin: 4px 0;">ID: ${intern.id}</p>
@@ -281,7 +272,7 @@ export default function InternManagement() {
 
         container.appendChild(cardElement);
 
-        const canvas = await html2canvas(cardElement, { scale: 2 });
+        const canvas = await html2canvas(cardElement, { scale: 2, useCORS: true });
         const imgData = canvas.toDataURL('image/png');
 
         pdf.addImage(imgData, 'PNG', x, y, cardWidth, cardHeight);
