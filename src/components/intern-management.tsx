@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Upload, Edit, Trash2, QrCode } from 'lucide-react';
 import type { Intern, Batch } from '@/lib/types';
-import *s XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 
 export default function InternManagement() {
   const { batches, setBatches } = useInternData();
@@ -205,7 +205,7 @@ export default function InternManagement() {
         <Accordion type="multiple" className="w-full" value={openBatches} onValueChange={setOpenBatches}>
           {batches.map(batch => (
             <AccordionItem value={batch.id} key={batch.id}>
-              <div className="flex items-center w-full">
+              <div className="flex items-center justify-between w-full">
                 <AccordionTrigger className="flex-grow justify-start text-left">
                   <div className="flex items-center gap-4">
                     <span className="font-medium">{batch.name} ({batch.interns.length} {batch.interns.length === 1 ? 'intern' : 'interns'})</span>
@@ -337,3 +337,5 @@ export default function InternManagement() {
     </>
   );
 }
+
+    
