@@ -17,6 +17,21 @@ import { Plus, Upload, Edit, Trash2, QrCode } from 'lucide-react';
 import type { Intern, Batch } from '@/lib/types';
 import * as XLSX from 'xlsx';
 
+// Helper function to generate QR code data URL
+const generateQRDataURL = (intern: Intern, batch: Batch) => {
+  const canvas = document.createElement('canvas');
+  QRCode.render({
+    text: JSON.stringify({ internId: intern.id, batchId: batch.id, name: intern.name }),
+    value: JSON.stringify({ internId: intern.id, batchId: batch.id, name: intern.name }),
+    size: 256,
+    level: 'L',
+    includeMargin: false,
+    renderAs: 'canvas',
+  }, canvas);
+  return canvas.toDataURL();
+};
+
+
 export default function InternManagement() {
   const { batches, setBatches } = useInternData();
   const { toast } = useToast();
@@ -32,7 +47,7 @@ export default function InternManagement() {
   const [currentBatch, setCurrentBatch] = useState<Batch | null>(null);
   const [currentIntern, setCurrentIntern] = useState<Intern | null>(null);
   const [newBatchName, setNewBatchName] = useState('');
-  const [newInternData, setNewInternData] = useState({ id: '', name: '', email: '', phone: '' });
+  const [newInternData, setNewInternData] = useState<Partial<Intern>>({ id: '', name: '', email: '', phone: '' });
   const [selectedBatchForImport, setSelectedBatchForImport] = useState<string>('');
 
   const handleToggleBatch = (batchId: string) => {
@@ -82,7 +97,17 @@ export default function InternManagement() {
          toast({ variant: 'destructive', title: 'Error', description: 'Intern ID, Name, and Email are required.' });
          return;
     }
-    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, interns: [...b.interns, newInternData] } : b));
+    
+    const internWithQR: Intern = {
+        ...newInternData,
+        id: newInternData.id!,
+        name: newInternData.name!,
+        email: newInternData.email!,
+        phone: newInternData.phone || '',
+    };
+    internWithQR.qrCode = generateQRDataURL(internWithQR, currentBatch);
+    
+    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, interns: [...b.interns, internWithQR] } : b));
     toast({ title: 'Success', description: `Intern "${newInternData.name}" added to ${currentBatch.name}.` });
     setIsAddInternOpen(false);
     setCurrentBatch(null);
@@ -95,7 +120,17 @@ export default function InternManagement() {
          toast({ variant: 'destructive', title: 'Error', description: 'Intern Name and Email are required.' });
          return;
     }
-    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, interns: b.interns.map(s => s.id === currentIntern.id ? { ...s, ...newInternData } : s) } : b));
+    
+    const updatedIntern: Intern = {
+      ...currentIntern,
+      ...newInternData,
+      name: newInternData.name!,
+      email: newInternData.email!,
+      phone: newInternData.phone || '',
+    };
+    updatedIntern.qrCode = generateQRDataURL(updatedIntern, currentBatch);
+    
+    setBatches(prev => prev.map(b => b.id === currentBatch.id ? { ...b, interns: b.interns.map(s => s.id === currentIntern.id ? updatedIntern : s) } : b));
     toast({ title: 'Success', description: `Intern "${newInternData.name}" updated.` });
     setIsEditInternOpen(false);
     setCurrentBatch(null);
@@ -110,7 +145,8 @@ export default function InternManagement() {
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && selectedBatchForImport) {
+    const batch = batches.find(b => b.id === selectedBatchForImport);
+    if (file && batch) {
       const reader = new FileReader();
       reader.onload = (event) => {
         const data = new Uint8Array(event.target?.result as ArrayBuffer);
@@ -124,7 +160,12 @@ export default function InternManagement() {
             name: String(row['Intern Name'] || ''),
             email: String(row['Email'] || ''),
             phone: String(row['Phone'] || '')
-        })).filter(s => s.id && s.name && s.email);
+        }))
+        .filter(s => s.id && s.name && s.email)
+        .map(intern => ({
+            ...intern,
+            qrCode: generateQRDataURL(intern, batch)
+        }));
 
         if (newInterns.length > 0) {
             setBatches(prev => prev.map(b => b.id === selectedBatchForImport ? {...b, interns: [...b.interns, ...newInterns]} : b));
@@ -314,14 +355,11 @@ export default function InternManagement() {
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col items-center justify-center p-4">
-              <QRCode
-                value={JSON.stringify({
-                  internId: currentIntern.id,
-                  batchId: currentBatch.id,
-                  name: currentIntern.name,
-                })}
-                size={256}
-              />
+              {currentIntern.qrCode ? (
+                <img src={currentIntern.qrCode} alt={`${currentIntern.name}'s QR Code`} width={256} height={256} />
+              ) : (
+                <p>QR Code not available. Please re-save the intern to generate one.</p>
+              )}
               <div className="mt-4 text-center">
                 <p className="font-bold">{currentIntern.name}</p>
                 <p className="text-sm text-muted-foreground">ID: {currentIntern.id}</p>
@@ -337,5 +375,3 @@ export default function InternManagement() {
     </>
   );
 }
-
-    

@@ -4,6 +4,7 @@ export interface Intern {
   name: string;
   email: string;
   phone: string;
+  qrCode?: string;
 }
 
 export interface ScannedIntern extends Intern {
