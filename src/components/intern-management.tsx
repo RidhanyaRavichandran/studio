@@ -16,6 +16,7 @@ import type { Intern, Batch } from '@/lib/types';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 // Helper function to generate QR code data URL
 const generateQRDataURL = (intern: Intern, batch: Batch) => {
