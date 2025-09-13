@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import jsQR from 'jsqr';
 import { useInternData } from '@/context/intern-data-context';
@@ -21,10 +21,13 @@ export default function QRScanner() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [lastScannedId, setLastScannedId] = useState<string | null>(null);
 
+  // This effect handles setting up and tearing down the camera stream.
   useEffect(() => {
+    let stream: MediaStream | null = null;
+    
     const getCameraPermission = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         setHasCameraPermission(true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -39,14 +42,19 @@ export default function QRScanner() {
         });
       }
     };
+    
     getCameraPermission();
+
+    // Cleanup function to stop the camera stream when the component unmounts.
+    return () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    };
   }, [toast]);
   
-  useEffect(() => {
-    let animationFrameId: number;
-
-    const tick = () => {
-      if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
+  const scanQRCode = useCallback(() => {
+    if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
         const video = videoRef.current;
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
@@ -98,11 +106,20 @@ export default function QRScanner() {
                 }
               }
             } catch (error) {
-              console.error("Invalid QR code data", error);
+              // This can happen if the QR code is not valid JSON, so we can ignore it.
             }
           }
         }
       }
+  }, [batches, lastScannedId, scannedInterns, setScannedInterns, toast]);
+
+
+  // This effect runs the scanning loop.
+  useEffect(() => {
+    let animationFrameId: number;
+
+    const tick = () => {
+      scanQRCode();
       animationFrameId = requestAnimationFrame(tick);
     };
 
@@ -112,11 +129,8 @@ export default function QRScanner() {
 
     return () => {
       cancelAnimationFrame(animationFrameId);
-      if (videoRef.current && videoRef.current.srcObject) {
-        (videoRef.current.srcObject as MediaStream).getTracks().forEach(track => track.stop());
-      }
     };
-  }, [hasCameraPermission, batches, setScannedInterns, scannedInterns, lastScannedId, toast]);
+  }, [hasCameraPermission, scanQRCode]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
