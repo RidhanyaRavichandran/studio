@@ -13,51 +13,15 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Upload, Edit, Trash2, QrCode } from 'lucide-react';
+import { Plus, Upload, Edit, Trash2, QrCode, Download, Loader2 } from 'lucide-react';
 import type { Intern, Batch } from '@/lib/types';
 import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 // Helper function to generate QR code data URL
 const generateQRDataURL = (intern: Intern, batch: Batch) => {
-  const canvas = document.createElement('canvas');
   const qrValue = JSON.stringify({ internId: intern.id, batchId: batch.id, name: intern.name });
-  
-  // Create a dummy QRCode component to render to canvas
-  const qrCodeComponent = (
-    <QRCode
-      value={qrValue}
-      size={256}
-      level="L"
-      includeMargin={false}
-    />
-  );
-
-  // The 'qrcode.react' library doesn't directly expose a canvas rendering method
-  // in a way that's easily usable here without rendering to the DOM first.
-  // A more robust way would be to use a different library like 'qrcode'.
-  // However, for a workaround, we can use a temporary canvas.
-  // This is a simplified simulation. A real implementation might need to render to a hidden canvas.
-  // For this context, we will use a library that can generate a data URL directly.
-  // Let's assume 'qrcode' library is what we should be using.
-  // Let's stick with qrcode.react for now and find a workaround.
-
-  // The issue is `QRCode.render` is not a public API of `qrcode.react`.
-  // The component itself renders to a canvas. We can get it from a ref.
-  // But since we are in a helper function, that's not ideal.
-  // Let's use a known workaround.
-  const tempDiv = document.createElement('div');
-  const tempCanvas = document.createElement('canvas');
-  // `qrcode.react` renders a canvas, we'll have to get it.
-  // This is getting complicated. Let's find a simpler way.
-  // The simplest is to just use the value directly, but we need the data URL for the img src.
-  // A direct dependency like 'qrcode' library would be better. `npm install qrcode && npm install @types/qrcode`
-  // Since I cannot modify package.json to add 'qrcode', I'll have to work with what I have.
-  // The component renders a canvas. I can render it to a hidden element and get the data URL.
-
-  // The original implementation was flawed. Let's correct it.
-  // We can't use QRCode.render. We need to actually render the component.
-  // So the generation must happen inside a component context.
-
   return `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(qrValue)}`;
 };
 
@@ -81,6 +45,7 @@ export default function InternManagement() {
   const [selectedBatchForImport, setSelectedBatchForImport] = useState<string>('');
   
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   useEffect(() => {
     // If an intern is selected for QR code view, generate the URL.
@@ -250,6 +215,97 @@ export default function InternManagement() {
     setCurrentBatch(batch);
     setIsQrCodeOpen(true);
   };
+  
+  const handleDownloadAllQRs = async (batch: Batch) => {
+    setIsDownloadingPdf(true);
+    toast({
+      title: 'Generating PDF...',
+      description: 'This may take a moment for large batches.',
+    });
+
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const cardWidth = (pdfWidth - 3 * margin) / 2;
+    const cardHeight = 80;
+    let x = margin;
+    let y = margin;
+    let pageCount = 1;
+
+    // Create a container for rendering QR cards off-screen
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    document.body.appendChild(container);
+
+    for (let i = 0; i < batch.interns.length; i++) {
+        const intern = batch.interns[i];
+
+        if (y + cardHeight > pdfHeight - margin) {
+          pdf.addPage();
+          pageCount++;
+          y = margin;
+          x = margin;
+        }
+
+        const cardElement = document.createElement('div');
+        cardElement.style.width = '400px';
+        cardElement.style.padding = '16px';
+        cardElement.style.border = '1px solid #ccc';
+        cardElement.style.fontFamily = 'Inter, sans-serif';
+        cardElement.style.backgroundColor = 'white';
+        cardElement.style.color = 'black';
+
+        const qrValue = JSON.stringify({ internId: intern.id, batchId: batch.id, name: intern.name });
+        const qrCanvas = await new Promise<HTMLCanvasElement>(resolve => {
+            const canvas = document.createElement('canvas');
+            QRCode.render({ value: qrValue, size: 100 }, canvas, (err) => {
+                if (err) console.error(err);
+                resolve(canvas);
+            });
+        });
+        
+        const qrCodeDataUrl = qrCanvas.toDataURL('image/png');
+
+        cardElement.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <img src="${qrCodeDataUrl}" alt="QR Code" style="width: 80px; height: 80px;" />
+                <div style="font-size: 14px;">
+                    <p style="font-weight: bold; font-size: 16px; margin: 0;">${intern.name}</p>
+                    <p style="margin: 4px 0;">ID: ${intern.id}</p>
+                    <p style="margin: 0;">Batch: ${batch.name}</p>
+                </div>
+            </div>
+        `;
+
+        container.appendChild(cardElement);
+
+        const canvas = await html2canvas(cardElement, { scale: 2 });
+        const imgData = canvas.toDataURL('image/png');
+
+        pdf.addImage(imgData, 'PNG', x, y, cardWidth, cardHeight);
+        
+        if (x + cardWidth < pdfWidth - margin) {
+            x += cardWidth + margin;
+        } else {
+            x = margin;
+            y += cardHeight + margin;
+        }
+
+        container.removeChild(cardElement);
+    }
+    
+    document.body.removeChild(container);
+    pdf.save(`${batch.name.replace(/\s/g, '_')}_QR_Codes.pdf`);
+
+    toast({
+        title: 'PDF Downloaded',
+        description: 'The QR codes have been successfully exported.',
+    });
+    setIsDownloadingPdf(false);
+  };
+
 
   return (
     <>
@@ -330,6 +386,10 @@ export default function InternManagement() {
               </div>
               <AccordionContent>
                 <div className="flex justify-end gap-2 mb-4">
+                    <Button size="sm" variant="outline" onClick={() => handleDownloadAllQRs(batch)} disabled={isDownloadingPdf}>
+                      {isDownloadingPdf ? <Loader2 className="animate-spin" /> : <Download />}
+                      Download QRs (PDF)
+                    </Button>
                     <Dialog open={isAddInternOpen && currentBatch?.id === batch.id} onOpenChange={(open) => { if(!open) setCurrentBatch(null); setIsAddInternOpen(open);}}>
                          <DialogTrigger asChild>
                             <Button size="sm" onClick={() => setCurrentBatch(batch)}><Plus />Add Intern</Button>
@@ -440,5 +500,3 @@ export default function InternManagement() {
     </>
   );
 }
-
-    
