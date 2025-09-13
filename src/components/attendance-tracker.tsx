@@ -27,7 +27,7 @@ export default function AttendanceTracker() {
   const { batches } = useInternData();
   const { toast } = useToast();
   const [currentDate, setCurrentDate] = useState("");
-  const [selectedBatchId, setSelectedBatchId] = useState<string>("");
+  const [selectedBatchId, setSelectedBatchId] = useState<string>(batches[0]?.id || '');
   
   const [attendance, setAttendance] = useState<Record<string, AttendanceStatus>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);

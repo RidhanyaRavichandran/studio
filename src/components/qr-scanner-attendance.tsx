@@ -46,7 +46,7 @@ export default function QRScannerAttendance({ scannedInterns, setScannedInterns 
   const { batches } = useInternData();
   const { toast } = useToast();
   const [currentDate, setCurrentDate] = useState("");
-  const [selectedBatchId, setSelectedBatchId] = useState<string>("");
+  const [selectedBatchId, setSelectedBatchId] = useState<string>(batches[0]?.id || "");
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isNotifying, setIsNotifying] = useState(false);
