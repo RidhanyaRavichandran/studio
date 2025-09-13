@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from 'react';
+import QRCode from 'qrcode.react';
 import { useInternData } from '@/context/intern-data-context';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -12,9 +13,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Upload, Edit, Trash2 } from 'lucide-react';
+import { Plus, Upload, Edit, Trash2, QrCode } from 'lucide-react';
 import type { Intern, Batch } from '@/lib/types';
-import * as XLSX from 'xlsx';
+import *s XLSX from 'xlsx';
 
 export default function InternManagement() {
   const { batches, setBatches } = useInternData();
@@ -26,6 +27,7 @@ export default function InternManagement() {
   const [isAddInternOpen, setIsAddInternOpen] = useState(false);
   const [isEditInternOpen, setIsEditInternOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isQrCodeOpen, setIsQrCodeOpen] = useState(false);
 
   const [currentBatch, setCurrentBatch] = useState<Batch | null>(null);
   const [currentIntern, setCurrentIntern] = useState<Intern | null>(null);
@@ -139,7 +141,14 @@ export default function InternManagement() {
     }
   };
 
+  const openQrDialog = (intern: Intern, batch: Batch) => {
+    setCurrentIntern(intern);
+    setCurrentBatch(batch);
+    setIsQrCodeOpen(true);
+  };
+
   return (
+    <>
     <Card className="card-interactive w-full">
       <CardHeader>
         <div className="flex justify-between items-center">
@@ -197,23 +206,23 @@ export default function InternManagement() {
           {batches.map(batch => (
             <AccordionItem value={batch.id} key={batch.id}>
               <div className="flex items-center w-full">
-                  <AccordionTrigger className="flex-grow justify-start text-left">
-                      <div className="flex items-center gap-4">
-                        <span className="font-medium">{batch.name} ({batch.interns.length} {batch.interns.length === 1 ? 'intern' : 'interns'})</span>
-                      </div>
-                  </AccordionTrigger>
-                  <div className="flex-shrink-0 pr-4">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleBatch(batch.id);
-                        }}
-                      >
-                        {openBatches.includes(batch.id) ? 'Close' : 'Open'}
-                      </Button>
+                <AccordionTrigger className="flex-grow justify-start text-left">
+                  <div className="flex items-center gap-4">
+                    <span className="font-medium">{batch.name} ({batch.interns.length} {batch.interns.length === 1 ? 'intern' : 'interns'})</span>
                   </div>
+                </AccordionTrigger>
+                <div className="flex-shrink-0 pr-4">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleBatch(batch.id);
+                    }}
+                  >
+                    {openBatches.includes(batch.id) ? 'Close' : 'Open'}
+                  </Button>
+                </div>
               </div>
               <AccordionContent>
                 <div className="flex justify-end gap-2 mb-4">
@@ -265,6 +274,7 @@ export default function InternManagement() {
                         <TableCell>{intern.email}</TableCell>
                         <TableCell>{intern.phone}</TableCell>
                         <TableCell className="text-right space-x-2">
+                           <Button size="sm" variant="outline" onClick={() => openQrDialog(intern, batch)}><QrCode className="h-4 w-4 mr-2" />QR</Button>
                            <Dialog open={isEditInternOpen && currentIntern?.id === intern.id} onOpenChange={(open) => { if(!open) { setCurrentIntern(null); setNewInternData({ id: '', name: '', email: '', phone: '' }); } setIsEditInternOpen(open);}}>
                                 <DialogTrigger asChild>
                                     <Button size="sm" variant="outline" onClick={() => { setCurrentBatch(batch); setCurrentIntern(intern); setNewInternData(intern); }}><Edit className="h-4 w-4 mr-2" />Edit</Button>
@@ -294,5 +304,36 @@ export default function InternManagement() {
         {batches.length === 0 && <p className="text-center text-muted-foreground py-8">No batches found. Click "Add Batch" to get started.</p>}
       </CardContent>
     </Card>
+      {currentIntern && currentBatch && (
+        <Dialog open={isQrCodeOpen} onOpenChange={setIsQrCodeOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{currentIntern.name}'s QR Code</DialogTitle>
+              <DialogDescription>
+                Scan this code to mark attendance.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col items-center justify-center p-4">
+              <QRCode
+                value={JSON.stringify({
+                  internId: currentIntern.id,
+                  batchId: currentBatch.id,
+                  name: currentIntern.name,
+                })}
+                size={256}
+              />
+              <div className="mt-4 text-center">
+                <p className="font-bold">{currentIntern.name}</p>
+                <p className="text-sm text-muted-foreground">ID: {currentIntern.id}</p>
+                <p className="text-sm text-muted-foreground">Batch: {currentBatch.name}</p>
+              </div>
+            </div>
+             <DialogFooter>
+                <Button onClick={() => setIsQrCodeOpen(false)}>Close</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 }

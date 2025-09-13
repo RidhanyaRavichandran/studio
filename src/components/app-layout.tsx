@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, FileText, UserCircle } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, UserCircle, QrCode } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -66,6 +66,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <Link href="/interns">
                   <Users />
                   Interns
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/scanner'}>
+                <Link href="/scanner">
+                  <QrCode />
+                  Scanner
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

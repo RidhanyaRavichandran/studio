@@ -1,3 +1,4 @@
+
 export interface Intern {
   id: string;
   name: string;
@@ -7,6 +8,7 @@ export interface Intern {
 
 export interface ScannedIntern extends Intern {
   scanTime: Date;
+  batchId: string;
 }
 
 export interface Batch {

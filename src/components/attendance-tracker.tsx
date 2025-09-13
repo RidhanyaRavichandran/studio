@@ -194,13 +194,13 @@ export default function AttendanceTracker() {
         <Card className="card-interactive">
           <CardHeader className="flex flex-row items-start justify-between gap-4">
             <div className="flex-1">
-              <CardTitle>Today's Attendance</CardTitle>
+              <CardTitle>Manual Attendance</CardTitle>
               <CardDescription>{currentDate}</CardDescription>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" onClick={handleExportToExcel} disabled={!selectedBatchId} className="button-interactive">
                   <FileSpreadsheet />
-                  Export Today's Sheet
+                  Export Sheet
               </Button>
             </div>
           </CardHeader>
