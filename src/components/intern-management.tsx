@@ -21,7 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 // Helper function to generate QR code data URL
 const generateQRDataURL = (intern: Intern, batch: Batch) => {
   const qrValue = JSON.stringify({ internId: intern.id, batchId: batch.id, name: intern.name });
-  return `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(qrValue)}`;
+  return `https://api.qrserver.com/v1/create-qr-code/?size=512x512&data=${encodeURIComponent(qrValue)}`;
 };
 
 
@@ -249,8 +249,8 @@ export default function InternManagement() {
         }
 
         const cardElement = document.createElement('div');
-        cardElement.style.width = '400px';
-        cardElement.style.padding = '16px';
+        cardElement.style.width = '500px';
+        cardElement.style.padding = '20px';
         cardElement.style.border = '1px solid #ccc';
         cardElement.style.fontFamily = 'Inter, sans-serif';
         cardElement.style.backgroundColor = 'white';
@@ -259,10 +259,10 @@ export default function InternManagement() {
         const qrCodeDataUrl = intern.qrCode || generateQRDataURL(intern, batch);
 
         cardElement.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 16px;">
-                <img src="${qrCodeDataUrl}" alt="QR Code" style="width: 80px; height: 80px;" crossorigin="anonymous" />
-                <div style="font-size: 14px;">
-                    <p style="font-weight: bold; font-size: 16px; margin: 0;">${intern.name}</p>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <img src="${qrCodeDataUrl}" alt="QR Code" style="width: 120px; height: 120px;" crossorigin="anonymous" />
+                <div style="font-size: 16px;">
+                    <p style="font-weight: bold; font-size: 18px; margin: 0 0 8px 0;">${intern.name}</p>
                     <p style="margin: 4px 0;">ID: ${intern.id}</p>
                     <p style="margin: 0;">Batch: ${batch.name}</p>
                 </div>
@@ -490,5 +490,3 @@ export default function InternManagement() {
     </>
   );
 }
-
-    

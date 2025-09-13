@@ -17,7 +17,7 @@ const InternDataContext = createContext<InternDataContextType | undefined>(undef
 // Helper function to generate QR code data URL
 const generateQRDataURL = (internId: string, internName: string, batchId: string) => {
   const qrValue = JSON.stringify({ internId, batchId, name: internName });
-  return `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(qrValue)}`;
+  return `https://api.qrserver.com/v1/create-qr-code/?size=512x512&data=${encodeURIComponent(qrValue)}`;
 };
 
 export function InternDataProvider({ children }: { children: ReactNode }) {
@@ -50,5 +50,3 @@ export function useInternData() {
   }
   return context;
 }
-
-    
